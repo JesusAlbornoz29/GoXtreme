@@ -1,16 +1,23 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, notFound } from 'next/navigation';
 import Image from 'next/image';
 import { findProduct } from '@/lib/data';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/hooks/use-cart';
 import { useViewingHistory } from '@/hooks/use-viewing-history';
 import { AiRecommendations } from '@/components/ai-recommendations';
-import { ShoppingCart } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { ShoppingCart, ChevronLeft, ChevronRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  type CarouselApi,
+} from "@/components/ui/carousel"
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -19,6 +26,24 @@ export default function ProductDetailPage() {
   const { addProductToHistory } = useViewingHistory();
 
   const product = typeof productId === 'string' ? findProduct(productId) : undefined;
+  
+  const [api, setApi] = useState<CarouselApi>()
+  const [current, setCurrent] = useState(0)
+  const [count, setCount] = useState(0)
+
+  useEffect(() => {
+    if (!api) {
+      return
+    }
+
+    setCount(api.scrollSnapList().length)
+    setCurrent(api.selectedScrollSnap() + 1)
+
+    api.on("select", () => {
+      setCurrent(api.selectedScrollSnap() + 1)
+    })
+  }, [api])
+
 
   useEffect(() => {
     if (product) {
@@ -30,7 +55,21 @@ export default function ProductDetailPage() {
     notFound();
   }
 
-  const placeholder = PlaceHolderImages.find((p) => p.id === product.imageId);
+  const hasImages = product.imageUrls && product.imageUrls.length > 0;
+  const hasVideo = product.videoUrl;
+
+  const getYouTubeEmbedUrl = (url: string) => {
+    if (!url) return null;
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+    const match = url.match(regExp);
+    if (match && match[2].length == 11) {
+      return `https://www.youtube.com/embed/${match[2]}`;
+    }
+    return null;
+  };
+
+  const videoEmbedUrl = hasVideo ? getYouTubeEmbedUrl(product.videoUrl!) : null;
+
 
   return (
     <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8">
@@ -41,15 +80,46 @@ export default function ProductDetailPage() {
           transition={{ duration: 0.5 }}
           className="overflow-hidden rounded-lg"
         >
-          <Image
-            src={placeholder?.imageUrl ?? `https://picsum.photos/seed/${product.id}/600/800`}
-            alt={product.name}
-            width={800}
-            height={1067}
-            className="w-full h-auto object-cover"
-            data-ai-hint={placeholder?.imageHint}
-            priority
-          />
+          {hasImages ? (
+            <Carousel setApi={setApi} className="w-full">
+              <CarouselContent>
+                {product.imageUrls.map((url, index) => (
+                  <CarouselItem key={index}>
+                     <div className="aspect-w-3 aspect-h-4">
+                        <Image
+                            src={url}
+                            alt={`${product.name} - image ${index + 1}`}
+                            fill
+                            className="w-full h-full object-cover rounded-lg"
+                            priority={index === 0}
+                        />
+                     </div>
+                  </CarouselItem>
+                ))}
+                {videoEmbedUrl && (
+                  <CarouselItem>
+                     <div className="aspect-w-3 aspect-h-4">
+                        <iframe 
+                            src={videoEmbedUrl}
+                            title={product.name}
+                            frameBorder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowFullScreen
+                            className="w-full h-full rounded-lg"
+                        ></iframe>
+                    </div>
+                  </CarouselItem>
+                )}
+              </CarouselContent>
+              <CarouselPrevious className="left-4" />
+              <CarouselNext className="right-4" />
+            </Carousel>
+          ) : (
+            <div className="w-full aspect-[3/4] bg-muted rounded-lg flex items-center justify-center">
+              <p className="text-muted-foreground">Sin imagen</p>
+            </div>
+          )}
+
         </motion.div>
         <motion.div
           initial={{ opacity: 0, x: 50 }}
@@ -69,7 +139,7 @@ export default function ProductDetailPage() {
           </p>
           <Button size="lg" onClick={() => addToCart(product)} className="w-full sm:w-auto">
             <ShoppingCart className="mr-2 h-5 w-5" />
-            Add to Cart
+            Añadir al Carrito
           </Button>
         </motion.div>
       </div>

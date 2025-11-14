@@ -67,26 +67,26 @@ export default function AdminProductsPage() {
 
     const handleSave = () => {
         let productToSave = { ...currentProduct };
-
+    
         if (isNewCategory && newCategoryName) {
             productToSave.category = newCategoryName;
         }
         if (isNewSubCategory && newSubCategoryName) {
             productToSave.subCategory = newSubCategoryName;
         }
-
-        if (!productToSave.name || !productToSave.category || !productToSave.subCategory) {
-            alert('Por favor completa todos los campos requeridos.');
+    
+        if (!productToSave.name || !productToSave.category || !productToSave.subCategory || !productToSave.imageUrls || productToSave.imageUrls.length === 0 || productToSave.imageUrls[0] === '') {
+            alert('Por favor completa todos los campos requeridos, incluyendo al menos una URL de imagen.');
             return;
         }
-
+    
         if (productToSave.id) {
             setProducts(products.map(p => p.id === productToSave!.id ? productToSave as Product : p));
         } else {
             const newProduct: Product = {
                 ...productToSave,
                 id: `prod-${Date.now()}`,
-                imageId: productToSave.imageId || `img-${Date.now()}`
+                imageUrls: productToSave.imageUrls || [],
             } as Product;
             setProducts([newProduct, ...products]);
         }
@@ -103,7 +103,7 @@ export default function AdminProductsPage() {
     }
 
     const handleAddNew = () => {
-        setCurrentProduct({ name: '', description: '', price: 0, category: '', subCategory: '' , imageId: '' });
+        setCurrentProduct({ name: '', description: '', price: 0, category: '', subCategory: '' , imageUrls: [''] });
         setIsDialogOpen(true);
     }
 
@@ -139,6 +139,19 @@ export default function AdminProductsPage() {
             setCurrentProduct(prev => ({...prev, subCategory: value}));
         }
     }
+
+    const handleImageUrlChange = (index: number, value: string) => {
+        const newImageUrls = [...(currentProduct?.imageUrls || [])];
+        newImageUrls[index] = value;
+        setCurrentProduct({ ...currentProduct, imageUrls: newImageUrls });
+    };
+
+    const addImageUrlField = () => {
+        setCurrentProduct({
+            ...currentProduct,
+            imageUrls: [...(currentProduct?.imageUrls || []), ''],
+        });
+    };
 
     const currentSubcategories = useMemo(() => {
         if (currentProduct?.category && !isNewCategory) {
@@ -207,7 +220,7 @@ export default function AdminProductsPage() {
         </div>
         
         <Dialog open={isDialogOpen} onOpenChange={(isOpen) => !isOpen && resetDialog()}>
-            <DialogContent className="sm:max-w-md">
+            <DialogContent className="sm:max-w-2xl">
                 <DialogHeader>
                   <DialogTitle>{currentProduct?.id ? 'Editar Producto' : 'Añadir Nuevo Producto'}</DialogTitle>
                   <DialogDescription>
@@ -274,10 +287,34 @@ export default function AdminProductsPage() {
                             <Input id="new-subcategory" value={newSubCategoryName} onChange={(e) => setNewSubCategoryName(e.target.value)} className="col-span-3" placeholder="Nombre de la subcategoría"/>
                         </div>
                       )}
-                      <div className="grid grid-cols-4 items-center gap-4">
-                          <Label htmlFor="imageId" className="text-right">ID de Imagen</Label>
-                          <Input id="imageId" placeholder="ej: deck-nebula" value={currentProduct?.imageId || ''} onChange={(e) => setCurrentProduct({...currentProduct, imageId: e.target.value})} className="col-span-3" />
-                      </div>
+                      
+                        <div className="grid grid-cols-4 items-start gap-4">
+                            <Label className="text-right pt-2">URLs de Imagen</Label>
+                            <div className="col-span-3 space-y-2">
+                                {(currentProduct?.imageUrls || ['']).map((url, index) => (
+                                    <Input
+                                        key={index}
+                                        placeholder={`URL de Imagen ${index + 1}`}
+                                        value={url}
+                                        onChange={(e) => handleImageUrlChange(index, e.target.value)}
+                                    />
+                                ))}
+                                <Button variant="outline" size="sm" onClick={addImageUrlField}>
+                                    Añadir otra URL de imagen
+                                </Button>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="videoUrl" className="text-right">URL de Video</Label>
+                            <Input
+                                id="videoUrl"
+                                placeholder="URL de Video (opcional)"
+                                value={currentProduct?.videoUrl || ''}
+                                onChange={(e) => setCurrentProduct({ ...currentProduct, videoUrl: e.target.value })}
+                                className="col-span-3"
+                            />
+                        </div>
                   </div>
                 </ScrollArea>
                 <DialogFooter>

@@ -35,7 +35,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
       }
       return {
         ...state,
-        cartItems: [...state.cartItems, { ...item, quantity: 1 }],
+        cartItems: [...state.cartItems, { ...item, quantity: 1, imageUrls: item.imageUrls || [] }],
       };
     }
     case 'REMOVE_ITEM': {

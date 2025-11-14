@@ -6,7 +6,7 @@ export const products: Product[] = [
     name: 'Nebula Pro Deck',
     description: '8.25" deck with a cosmic graphic. Built for performance and style.',
     price: 65.0,
-    imageId: 'deck-nebula',
+    imageUrls: ['https://images.unsplash.com/photo-1761069234574-202d63c52ef2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxza2F0ZWJvYXJkJTIwc3BhY2V8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Skateboards',
     subCategory: 'Decks'
   },
@@ -15,7 +15,7 @@ export const products: Product[] = [
     name: 'Street Ripper Deck',
     description: 'A durable 8.0" deck perfect for street skating and technical tricks.',
     price: 59.99,
-    imageId: 'deck-street',
+    imageUrls: ['https://images.unsplash.com/photo-1727501201006-39e28cfc16fb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2F0ZWJvYXJkJTIwZ3JhZmZpdGl8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Skateboards',
     subCategory: 'Decks'
   },
@@ -24,7 +24,7 @@ export const products: Product[] = [
     name: 'Bamboo Cruiser Deck',
     description: 'A flexible and eco-friendly longboard deck for smooth cruising.',
     price: 75.0,
-    imageId: 'deck-cruiser',
+    imageUrls: ['https://images.unsplash.com/photo-1615225502559-842cbc296205?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxsb25nYm9hcmQlMjB3b29kfGVufDB8fHx8MTc2MzE1NTE2MHww&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Skateboards',
     subCategory: 'Decks'
   },
@@ -33,7 +33,7 @@ export const products: Product[] = [
     name: 'Vortex Swirl Wheels',
     description: '54mm 99a wheels with a unique swirl effect. Ideal for park and street.',
     price: 35.0,
-    imageId: 'wheels-vortex',
+    imageUrls: ['https://images.unsplash.com/photo-1761772913892-16e3a7f67ed6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxza2F0ZWJvYXJkJTIwd2hlZWxzfGVufDB8fHx8MTc2MzE1NTE2MHww&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Skateboards',
     subCategory: 'Ruedas'
   },
@@ -42,7 +42,7 @@ export const products: Product[] = [
     name: 'Gummy Cruiser Wheels',
     description: 'Soft 60mm 78a wheels for a buttery smooth ride on any surface.',
     price: 40.0,
-    imageId: 'wheels-cruiser',
+    imageUrls: ['https://images.unsplash.com/photo-1588192821314-9564419477c4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxsb25nYm9hcmQlMjB3aGVlbHN8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Skateboards',
     subCategory: 'Ruedas'
   },
@@ -51,7 +51,7 @@ export const products: Product[] = [
     name: 'Titanium Light Trucks',
     description: 'Ultra-lightweight and strong trucks for maximum pop and control.',
     price: 80.0,
-    imageId: 'trucks-titanium',
+    imageUrls: ['https://images.unsplash.com/photo-1579100572316-67a895fb8fec?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxza2F0ZWJvYXJkJTIwdHJ1Y2t8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Skateboards',
     subCategory: 'Trucks'
   },
@@ -60,7 +60,7 @@ export const products: Product[] = [
     name: 'Standard Issue Trucks',
     description: 'Reliable and sturdy trucks that are perfect for any setup.',
     price: 50.0,
-    imageId: 'trucks-standard',
+    imageUrls: ['https://images.unsplash.com/photo-1557266454-9be2926ea971?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxza2F0ZWJvYXJkJTIwcGFydHN8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Skateboards',
     subCategory: 'Trucks'
   },
@@ -69,16 +69,16 @@ export const products: Product[] = [
     name: 'Speed Demon Bearings',
     description: 'High-precision ABEC-9 bearings for unmatched speed and durability.',
     price: 25.0,
-    imageId: 'bearings-speed',
+    imageUrls: ['https://images.unsplash.com/photo-1683308743837-e6ba8cdeb60a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxiZWFyaW5ncyUyMG1ldGFsfGVufDB8fHx8MTc2MzE1NTE2MHww&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Accesorios',
     subCategory: 'Rulemanes'
   },
   {
     id: 'griptape-001',
     name: 'Crystal Clear Griptape',
-    description: 'Transparent griptape to show off your deck\'s top graphic.',
+    description: "Transparent griptape to show off your deck's top graphic.",
     price: 15.0,
-    imageId: 'griptape-clear',
+    imageUrls: ['https://images.unsplash.com/photo-1632757254102-da9db045b98a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxncmlwdGFwZSUyMHNrYXRlYm9hcmR8ZW58MHx8fHwxNzYzMTU1NTEzfDA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Accesorios',
     subCategory: 'Lija'
   },
@@ -87,7 +87,7 @@ export const products: Product[] = [
     name: 'Pro Hardware Kit',
     description: '1" Allen key hardware set in black. Includes 8 bolts and nuts.',
     price: 5.0,
-    imageId: 'hardware-kit',
+    imageUrls: ['https://images.unsplash.com/photo-1638502230589-a20908215540?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxza2F0ZWJvYXJkJTIwaGFyZHdhcmV8ZW58MHx8fHwxNzYzMTU1NTEzfDA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Accesorios',
     subCategory: 'Tornillos'
   },
@@ -96,7 +96,7 @@ export const products: Product[] = [
     name: 'All-in-One Skate Tool',
     description: 'The only tool you need to assemble and maintain your board.',
     price: 20.0,
-    imageId: 'skate-tool',
+    imageUrls: ['https://images.unsplash.com/photo-1666602707815-dad6d842f03b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2F0ZWJvYXJkJTIwdG9vbHxlbnwwfHx8fDE3NjMxNTU1MTN8MA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Accesorios',
     subCategory: 'Herramientas'
   },
@@ -105,7 +105,7 @@ export const products: Product[] = [
     name: 'Responsive Bushings',
     description: 'Medium hardness bushings for a perfect balance of stability and turn.',
     price: 12.0,
-    imageId: 'bushings-medium',
+    imageUrls: ['https://images.unsplash.com/photo-1598545344458-9051d118856d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxza2F0ZWJvYXJkJTIwYnVzaGluZ3N8ZW58MHx8fHwxNzYzMTU1NTEzfDA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Skateboards',
     subCategory: 'Bujes'
   },
@@ -114,7 +114,7 @@ export const products: Product[] = [
     name: 'GoXtreme Classic Hoodie',
     description: 'A comfortable and stylish hoodie with the GoXtreme logo.',
     price: 45.0,
-    imageId: 'hoodie-classic',
+    imageUrls: ['https://images.unsplash.com/photo-1589978432146-4eaa79f5ea31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2F0ZSUyMGhvb2RpZXxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Ropa',
     subCategory: 'Buzos'
   },
@@ -123,7 +123,7 @@ export const products: Product[] = [
     name: 'Skate Life Cap',
     description: 'A classic snapback cap to complete your look.',
     price: 22.0,
-    imageId: 'hat-skatelife',
+    imageUrls: ['https://images.unsplash.com/photo-1683115765456-6f087826bd26?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxza2F0ZSUyMGNhcHxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Ropa',
     subCategory: 'Gorros'
   },
@@ -132,7 +132,7 @@ export const products: Product[] = [
     name: 'Cargo Skate Pants',
     description: 'Durable and comfortable cargo pants with extra pockets.',
     price: 55.0,
-    imageId: 'pants-cargo',
+    imageUrls: ['https://images.unsplash.com/photo-1602517904087-9f801e5a648d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxza2F0ZSUyMHBhbnRzfGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Ropa',
     subCategory: 'Pantalones'
   },
@@ -141,7 +141,7 @@ export const products: Product[] = [
     name: 'Chino Skate Shorts',
     description: 'Comfortable and stylish chino shorts for warmer days.',
     price: 40.0,
-    imageId: 'shorts-chino',
+    imageUrls: ['https://images.unsplash.com/photo-1644785968593-f7a279c51a26?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxza2F0ZSUyMHNob3J0c3xlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Ropa',
     subCategory: 'Shorts'
   },
@@ -150,7 +150,7 @@ export const products: Product[] = [
     name: 'Crew Skate Socks',
     description: 'Cushioned crew socks for extra comfort and support.',
     price: 12.0,
-    imageId: 'socks-crew',
+    imageUrls: ['https://images.unsplash.com/photo-1565058534214-93bee6c0c7b1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxza2F0ZSUyMHNvY2tzfGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Ropa',
     subCategory: 'Medias'
   },
@@ -159,7 +159,7 @@ export const products: Product[] = [
     name: 'Vulcanized Skate Shoes',
     description: 'Classic skate shoes with a vulcanized sole for great board feel.',
     price: 70.0,
-    imageId: 'shoes-vulcanized',
+    imageUrls: ['https://images.unsplash.com/photo-1585665843505-87326133a7a9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxza2F0ZSUyMHNob2VzfGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Calzados',
     subCategory: 'Zapatillas'
   },
@@ -168,7 +168,7 @@ export const products: Product[] = [
     name: 'Pro-Tec Certified Helmet',
     description: 'A certified helmet for maximum protection.',
     price: 50.0,
-    imageId: 'helmet-protec',
+    imageUrls: ['https://images.unsplash.com/photo-1647269600917-6e505fdc6bd0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2F0ZSUyMGhlbG1ldHxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Protecciones',
     subCategory: 'Cascos'
   },
@@ -177,7 +177,7 @@ export const products: Product[] = [
     name: 'Elbow Pads',
     description: 'Durable elbow pads for all levels of skaters.',
     price: 25.0,
-    imageId: 'pads-elbow',
+    imageUrls: ['https://images.unsplash.com/photo-1652354989460-ecccd5644412?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxlbGJvdyUyMHBhZHN8ZW58MHx8fHwxNzYzMTU2MzU4fDA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Protecciones',
     subCategory: 'Coderas'
   },
@@ -186,7 +186,7 @@ export const products: Product[] = [
     name: 'Knee Pads',
     description: 'High-impact knee pads for park and vert skating.',
     price: 30.0,
-    imageId: 'pads-knee',
+    imageUrls: ['https://images.unsplash.com/photo-1561541262-9906ede3d338?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxrbmVlJTIwcGFkc3xlbnwwfHx8fDE3NjMwNTA5NzV8MA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Protecciones',
     subCategory: 'Rodilleras'
   },
@@ -195,7 +195,7 @@ export const products: Product[] = [
     name: 'Complete Pad Set',
     description: 'A full set of knee pads, elbow pads, and wrist guards.',
     price: 60.0,
-    imageId: 'pads-kit',
+    imageUrls: ['https://images.unsplash.com/photo-1746711781927-ad8f77b43939?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwcm90ZWN0aXZlJTIwZ2VhcnxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Protecciones',
     subCategory: 'Kit Completo'
   },
@@ -204,16 +204,16 @@ export const products: Product[] = [
     name: 'Mini Ripper Deck',
     description: 'A smaller 7.5" deck perfect for young skaters.',
     price: 49.99,
-    imageId: 'kids-deck',
+    imageUrls: ['https://images.unsplash.com/photo-1675163918119-fd3e38feaea2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxraWRzJTIwc2thdGVib2FyZHxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Niños',
     subCategory: 'Skateboards para Niños'
   },
   {
     id: 'kids-helmet-001',
     name: 'Junior Certified Helmet',
-    description: 'A certified helmet designed for a secure fit for kids.',
+    description: 'A certified helmet for a secure fit for kids.',
     price: 40.0,
-    imageId: 'kids-helmet',
+    imageUrls: ['https://images.unsplash.com/photo-1606301267109-4c3fa7d41615?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxraWRzJTIwaGVsbWV0fGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Niños',
     subCategory: 'Cascos para Niños'
   }

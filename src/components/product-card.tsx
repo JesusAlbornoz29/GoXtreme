@@ -3,12 +3,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Product } from '@/lib/types';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from './ui/button';
 import { useCart } from '@/hooks/use-cart';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
 
 type ProductCardProps = {
   product: Product;
@@ -16,12 +14,13 @@ type ProductCardProps = {
 
 export function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart();
-  const placeholder = PlaceHolderImages.find((p) => p.id === product.imageId);
 
   const cardVariants = {
     hidden: { y: 20, opacity: 0 },
     visible: { y: 0, opacity: 1 },
   };
+
+  const primaryImageUrl = product.imageUrls?.[0] ?? `https://picsum.photos/seed/${product.id}/600/800`;
 
   return (
     <motion.div variants={cardVariants}>
@@ -29,12 +28,11 @@ export function ProductCard({ product }: ProductCardProps) {
         <CardHeader className="p-0">
           <Link href={`/${product.id}`} className="block overflow-hidden">
             <Image
-              src={placeholder?.imageUrl ?? `https://picsum.photos/seed/${product.id}/600/800`}
+              src={primaryImageUrl}
               alt={product.name}
               width={600}
               height={800}
               className="w-full h-auto object-cover aspect-[3/4] transition-transform duration-500 ease-in-out group-hover:scale-105"
-              data-ai-hint={placeholder?.imageHint}
             />
           </Link>
         </CardHeader>

@@ -53,9 +53,17 @@
           "type": "string",
           "description": "A detailed description of the product."
         },
+        "baseCost": {
+          "type": "number",
+          "description": "The base cost of the product."
+        },
+        "desiredProfit": {
+          "type": "number",
+          "description": "The desired profit for the product."
+        },
         "price": {
           "type": "number",
-          "description": "The price of the product."
+          "description": "The final selling price of the product, including VAT."
         },
         "imageUrls": {
           "type": "array",
@@ -83,6 +91,8 @@
         "id",
         "name",
         "description",
+        "baseCost",
+        "desiredProfit",
         "price",
         "imageUrls",
         "category",
@@ -240,51 +250,6 @@
         "recommendationDate",
         "reason"
       ]
-    },
-    "BusinessStrategy": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "BusinessStrategy",
-      "type": "object",
-      "description": "Represents AI-generated business strategy recommendations.",
-      "properties": {
-        "inventorySuggestions": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "productId": {"type": "string"},
-              "productName": {"type": "string"},
-              "suggestion": {"type": "string"},
-              "reason": {"type": "string"}
-            }
-          }
-        },
-        "pricingSuggestions": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "productId": {"type": "string"},
-              "productName": {"type": "string"},
-              "currentPrice": {"type": "number"},
-              "suggestedPrice": {"type": "number"},
-              "reason": {"type": "string"}
-            }
-          }
-        },
-        "promotionSuggestions": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "productId": {"type": "string"},
-              "productName": {"type": "string"},
-              "suggestion": {"type": "string"},
-              "reason": {"type": "string"}
-            }
-          }
-        }
-      }
     }
   },
   "auth": {

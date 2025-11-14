@@ -3,10 +3,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { DollarSign, ShoppingBag, TrendingDown, TrendingUp, Users } from "lucide-react";
+import { DollarSign, ShoppingBag, TrendingDown, TrendingUp } from "lucide-react";
 import { useMemo } from "react";
 import { cn } from "@/lib/utils";
-import { AiStrategySuggestions } from "@/components/ai-strategy-suggestions";
 
 // Mock data - in a real app, this would come from your database
 const salesData = [
@@ -167,10 +166,6 @@ export default function AdminDashboardPage() {
                     </CardContent>
                 </Card>
             </div>
-
-            <AiStrategySuggestions />
         </div>
     );
 }
-
-    

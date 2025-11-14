@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
     Table,
     TableBody,
@@ -29,6 +29,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from '@/components/ui/scroll-area';
 
+const URUGUAY_VAT = 0.22;
+
 export default function AdminProductsPage() {
     const [products, setProducts] = useState<Product[]>(initialProducts);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -42,6 +44,15 @@ export default function AdminProductsPage() {
     const [isNewSubCategory, setIsNewSubCategory] = useState(false);
     const [newSubCategoryName, setNewSubCategoryName] = useState('');
 
+
+    useEffect(() => {
+        if (currentProduct) {
+            const baseCost = currentProduct.baseCost || 0;
+            const desiredProfit = currentProduct.desiredProfit || 0;
+            const finalPrice = (baseCost + desiredProfit) * (1 + URUGUAY_VAT);
+            setCurrentProduct(p => ({ ...p, price: finalPrice }));
+        }
+    }, [currentProduct?.baseCost, currentProduct?.desiredProfit]);
 
     const categories = useMemo(() => [...new Set(initialProducts.map(p => p.category))], []);
     
@@ -103,7 +114,7 @@ export default function AdminProductsPage() {
     }
 
     const handleAddNew = () => {
-        setCurrentProduct({ name: '', description: '', price: 0, category: '', subCategory: '' , imageUrls: [''] });
+        setCurrentProduct({ name: '', description: '', price: 0, baseCost: 0, desiredProfit: 0, category: '', subCategory: '' , imageUrls: [''] });
         setIsDialogOpen(true);
     }
 
@@ -238,8 +249,16 @@ export default function AdminProductsPage() {
                           <Textarea id="description" value={currentProduct?.description || ''} onChange={(e) => setCurrentProduct({...currentProduct, description: e.target.value})} className="col-span-3" />
                       </div>
                       <div className="grid grid-cols-4 items-center gap-4">
-                          <Label htmlFor="price" className="text-right">Precio</Label>
-                          <Input id="price" type="number" value={currentProduct?.price || 0} onChange={(e) => setCurrentProduct({...currentProduct, price: parseFloat(e.target.value) || 0})} className="col-span-3" />
+                          <Label htmlFor="baseCost" className="text-right">Precio Base</Label>
+                          <Input id="baseCost" type="number" value={currentProduct?.baseCost || 0} onChange={(e) => setCurrentProduct({...currentProduct, baseCost: parseFloat(e.target.value) || 0})} className="col-span-3" />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                          <Label htmlFor="desiredProfit" className="text-right">Ganancia Deseada</Label>
+                          <Input id="desiredProfit" type="number" value={currentProduct?.desiredProfit || 0} onChange={(e) => setCurrentProduct({...currentProduct, desiredProfit: parseFloat(e.target.value) || 0})} className="col-span-3" />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                          <Label htmlFor="price" className="text-right">Precio Final (IVA incl.)</Label>
+                          <Input id="price" type="number" value={currentProduct?.price?.toFixed(2) || 0} readOnly className="col-span-3 bg-muted" />
                       </div>
                       <div className="grid grid-cols-4 items-center gap-4">
                           <Label htmlFor="category" className="text-right">Categoría</Label>

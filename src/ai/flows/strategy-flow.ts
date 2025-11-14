@@ -32,7 +32,7 @@ export type BusinessStrategyInput = z.infer<typeof BusinessStrategyInputSchema>;
 const InventorySuggestionSchema = z.object({
   productId: z.string().describe('The ID of the product to restock.'),
   productName: z.string().describe('The name of the product.'),
-  suggestion: z.string().describe('The specific recommendation for restocking (e.g., "Restock 50 units").'),
+  suggestion: z.string().describe('The specific recommendation for restocking (e.g., "Restock 50 units", "High risk of stockout").'),
   reason: z.string().describe('The reason for the suggestion (e.g., "High demand, consistent top seller.").'),
 });
 
@@ -69,31 +69,31 @@ const strategyPrompt = ai.definePrompt({
   input: {schema: BusinessStrategyInputSchema},
   output: {schema: BusinessStrategyOutputSchema},
   prompt: `You are an expert e-commerce business analyst for an online skate shop.
-  Your task is to provide actionable strategies based on sales data.
+Your task is to provide actionable strategies based on sales data.
 
-  Analyze the provided data: the full product catalog, the top-selling products, and the slow-moving products.
+Analyze the provided data: the full product catalog, the top-selling products, and the slow-moving products.
 
-  Based on your analysis, provide concrete recommendations for:
-  1.  **Inventory:** Identify which of the top-selling products should be restocked to avoid running out of stock.
-  2.  **Pricing:** For slow-moving items, suggest a new, lower price to increase sales velocity. Provide a specific new price.
-  3.  **Promotions:** For other slow-moving items, suggest a promotional strategy, like a bundle deal or a special offer.
+Based on your analysis, provide concrete recommendations for:
+1.  **Inventory:** For the top-selling products, generate an alert to re-stock them. The suggestion should be a clear warning like "Cuidado, estás a punto de quedarte sin stock de este artículo" or "Reponer urgentemente".
+2.  **Pricing:** For some of the slow-moving items, suggest a new, lower price to increase sales velocity. The reason should explain that lowering the price can help move the item. Provide a specific new price.
+3.  **Promotions:** For other slow-moving items, suggest a promotional strategy, like a "2x1" deal, a bundle with a popular product, or a special discount. The reason should explain why this will help sell the item.
 
-  Your response must be a valid JSON object matching the defined output schema.
+Your response must be a valid JSON object matching the defined output schema.
 
-  ## Full Product Catalog
-  {{#each products}}
-  - ID: {{this.id}}, Name: {{this.name}}, Price: {{this.price}}, Category: {{this.category}}
-  {{/each}}
+## Full Product Catalog
+{{#each products}}
+- ID: {{this.id}}, Name: {{this.name}}, Price: {{this.price}}, Category: {{this.category}}
+{{/each}}
 
-  ## Top-Selling Products (by units sold)
-  {{#each topSellingProducts}}
-  - Product ID: {{this.productId}}, Units Sold: {{this.unitsSold}}
-  {{/each}}
+## Top-Selling Products (by units sold)
+{{#each topSellingProducts}}
+- Product ID: {{this.productId}}, Units Sold: {{this.unitsSold}}
+{{/each}}
 
-  ## Slow-Moving Products (by units sold)
-  {{#each slowMovingProducts}}
-  - Product ID: {{this.productId}}, Units Sold: {{this.unitsSold}}
-  {{/each}}
+## Slow-Moving Products (by units sold)
+{{#each slowMovingProducts}}
+- Product ID: {{this.productId}}, Units Sold: {{this.unitsSold}}
+{{/each}}
   `,
 });
 

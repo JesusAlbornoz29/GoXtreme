@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
-import { Package, ShoppingCart, LayoutDashboard } from 'lucide-react';
+import { Package, ShoppingCart, LayoutDashboard, MapPin, CalendarDays } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
@@ -43,6 +43,8 @@ export default function AdminLayout({
     { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/admin/orders', label: 'Órdenes', icon: ShoppingCart },
     { href: '/admin/products', label: 'Productos', icon: Package },
+    { href: '/admin/spots', label: 'Spots', icon: MapPin },
+    { href: '/admin/events', label: 'Eventos', icon: CalendarDays },
   ]
 
   return (
@@ -51,7 +53,7 @@ export default function AdminLayout({
         <h2 className="text-xl font-bold mb-4">Admin</h2>
         <nav className="flex flex-col gap-2">
             {menuItems.map((item) => {
-                const isActive = pathname === item.href;
+                const isActive = pathname.startsWith(item.href) && (item.href !== '/admin' || pathname === '/admin');
                 return (
                     <Link
                         key={item.href}

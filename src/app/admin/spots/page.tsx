@@ -1,0 +1,150 @@
+
+'use client';
+
+import { useState } from 'react';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+  } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { spots as initialSpots, updateSpot, deleteSpot } from '@/lib/data';
+import type { Spot } from '@/lib/types';
+import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogClose
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from '@/components/ui/textarea';
+
+export default function AdminSpotsPage() {
+    const [spots, setSpots] = useState<Spot[]>(initialSpots);
+    const [currentSpot, setCurrentSpot] = useState<Partial<Spot> | null>(null);
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+    const handleSave = () => {
+        if (!currentSpot || !currentSpot.name || !currentSpot.address || !currentSpot.imageUrl) {
+            alert('Por favor completa todos los campos.');
+            return;
+        }
+
+        const id = currentSpot.id || `spot-${Date.now()}`;
+        const updated = updateSpot(id, { ...currentSpot, id });
+
+        if (currentSpot.id) {
+            setSpots(spots.map(s => s.id === id ? updated! : s));
+        } else {
+            setSpots([updated!, ...spots]);
+        }
+        resetDialog();
+    }
+
+    const resetDialog = () => {
+        setIsDialogOpen(false);
+        setCurrentSpot(null);
+    }
+
+    const handleAddNew = () => {
+        setCurrentSpot({ name: '', description: '', address: '', imageUrl: '' });
+        setIsDialogOpen(true);
+    }
+
+    const handleEdit = (spot: Spot) => {
+        setCurrentSpot(spot);
+        setIsDialogOpen(true);
+    }
+
+    const handleDelete = (spotId: string) => {
+        if(confirm('¿Estás seguro de que quieres eliminar este spot?')) {
+            deleteSpot(spotId);
+            setSpots(spots.filter(s => s.id !== spotId));
+        }
+    }
+
+    return (
+      <div className="space-y-8">
+        <div className="flex items-center justify-between">
+            <h1 className="text-4xl font-headline font-bold text-accent">
+                Gestión de Spots
+            </h1>
+            <Button onClick={handleAddNew}>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Añadir Spot
+            </Button>
+        </div>
+
+        <div className="rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nombre</TableHead>
+                <TableHead>Dirección</TableHead>
+                <TableHead className="w-[120px]">Acciones</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {spots.map((spot) => (
+                <TableRow key={spot.id}>
+                  <TableCell className="font-medium">{spot.name}</TableCell>
+                  <TableCell>{spot.address}</TableCell>
+                  <TableCell className="flex gap-2">
+                    <Button variant="outline" size="icon" onClick={() => handleEdit(spot)}>
+                        <Edit className="h-4 w-4" />
+                    </Button>
+                    <Button variant="destructive" size="icon" onClick={() => handleDelete(spot.id)}>
+                        <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+        
+        <Dialog open={isDialogOpen} onOpenChange={(isOpen) => !isOpen && resetDialog()}>
+            <DialogContent className="sm:max-w-xl">
+                <DialogHeader>
+                  <DialogTitle>{currentSpot?.id ? 'Editar Spot' : 'Añadir Nuevo Spot'}</DialogTitle>
+                  <DialogDescription>
+                      Rellena los detalles del spot aquí. Haz clic en guardar cuando hayas terminado.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="name" className="text-right">Nombre</Label>
+                        <Input id="name" value={currentSpot?.name || ''} onChange={(e) => setCurrentSpot({...currentSpot, name: e.target.value})} className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-start gap-4">
+                        <Label htmlFor="description" className="text-right pt-2">Descripción</Label>
+                        <Textarea id="description" value={currentSpot?.description || ''} onChange={(e) => setCurrentSpot({...currentSpot, description: e.target.value})} className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="address" className="text-right">Dirección</Label>
+                        <Input id="address" value={currentSpot?.address || ''} onChange={(e) => setCurrentSpot({...currentSpot, address: e.target.value})} className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="imageUrl" className="text-right">URL de Imagen</Label>
+                        <Input id="imageUrl" value={currentSpot?.imageUrl || ''} onChange={(e) => setCurrentSpot({...currentSpot, imageUrl: e.target.value})} className="col-span-3" />
+                    </div>
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild>
+                        <Button variant="outline" onClick={resetDialog}>Cancelar</Button>
+                    </DialogClose>
+                    <Button onClick={handleSave}>Guardar Cambios</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+      </div>
+    );
+}

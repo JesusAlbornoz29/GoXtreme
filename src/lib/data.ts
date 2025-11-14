@@ -347,7 +347,7 @@ export const stores: Store[] = [
     },
   ];
 
-  export const spots: Spot[] = [
+  export let spots: Spot[] = [
     {
       id: 'spot-001',
       name: 'Venice Beach Skatepark',
@@ -371,7 +371,7 @@ export const stores: Store[] = [
     }
   ];
   
-  export const skateEvents: SkateEvent[] = [
+  export let skateEvents: SkateEvent[] = [
     {
       id: 'event-001',
       name: 'Vans Park Series World Championships',
@@ -409,21 +409,87 @@ export const stores: Store[] = [
         products[productIndex].stock -= item.quantity;
         if (products[productIndex].stock <= 0) {
           products[productIndex].status = 'paused';
-          products[productIndex].stock = 0; // Ensure stock doesn't go negative
+          products[productIndex].stock = 0; // Ensure stock does not go negative
         }
       }
     });
   }
 
-  export function updateProduct(id: string, updatedData: Product): Product | null {
+  export function updateProduct(id: string, updatedData: Partial<Product>): Product | null {
     const productIndex = products.findIndex(p => p.id === id);
     if (productIndex !== -1) {
       products[productIndex] = { ...products[productIndex], ...updatedData };
       return products[productIndex];
     } else if (id) {
-        // This is a new product
-        products.unshift(updatedData);
-        return updatedData;
+        // This is a new product, it needs all fields
+        const newProduct: Product = {
+          id: id,
+          name: updatedData.name || '',
+          description: updatedData.description || '',
+          baseCost: updatedData.baseCost || 0,
+          desiredProfit: updatedData.desiredProfit || 0,
+          price: updatedData.price || 0,
+          imageUrls: updatedData.imageUrls || [],
+          category: updatedData.category || '',
+          subCategory: updatedData.subCategory || '',
+          stock: updatedData.stock || 0,
+          status: updatedData.status || 'active',
+          ...updatedData
+        };
+        products.unshift(newProduct);
+        return newProduct;
     }
     return null;
+  }
+
+  export function deleteProduct(id: string) {
+    products = products.filter(p => p.id !== id);
+  }
+
+  // --- Spots Management ---
+  export function updateSpot(id: string, updatedData: Partial<Spot>): Spot | null {
+    const spotIndex = spots.findIndex(s => s.id === id);
+    if (spotIndex !== -1) {
+      spots[spotIndex] = { ...spots[spotIndex], ...updatedData };
+      return spots[spotIndex];
+    } else {
+      const newSpot: Spot = {
+        id: id,
+        name: updatedData.name || '',
+        description: updatedData.description || '',
+        address: updatedData.address || '',
+        imageUrl: updatedData.imageUrl || '',
+      };
+      spots.unshift(newSpot);
+      return newSpot;
+    }
+  }
+
+  export function deleteSpot(id: string) {
+    spots = spots.filter(s => s.id !== id);
+  }
+
+
+  // --- Events Management ---
+  export function updateEvent(id: string, updatedData: Partial<SkateEvent>): SkateEvent | null {
+    const eventIndex = skateEvents.findIndex(e => e.id === id);
+    if (eventIndex !== -1) {
+      skateEvents[eventIndex] = { ...skateEvents[eventIndex], ...updatedData };
+      return skateEvents[eventIndex];
+    } else {
+      const newEvent: SkateEvent = {
+        id: id,
+        name: updatedData.name || '',
+        description: updatedData.description || '',
+        address: updatedData.address || '',
+        date: updatedData.date || new Date().toISOString().split('T')[0],
+        imageUrl: updatedData.imageUrl || '',
+      };
+      skateEvents.unshift(newEvent);
+      return newEvent;
+    }
+  }
+
+  export function deleteEvent(id: string) {
+    skateEvents = skateEvents.filter(e => e.id !== id);
   }

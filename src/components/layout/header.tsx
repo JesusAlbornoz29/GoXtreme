@@ -13,12 +13,14 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import { products } from '@/lib/data';
-import { useUser, useAuth } from '@/firebase';
+import { useUser, useAuth, useFirestore, useMemoFirebase } from '@/firebase';
 import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { doc } from 'firebase/firestore';
+import { useDoc } from '@/firebase/firestore/use-doc';
 
 const SkateboardingIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -72,6 +74,14 @@ export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
+  const firestore = useFirestore();
+
+  const userDocRef = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [user, firestore]);
+  
+  const { data: userData } = useDoc(userDocRef);
 
   const handleGoogleSignIn = async () => {
     if (!auth) return;
@@ -97,7 +107,7 @@ export function Header() {
       return null;
     }
 
-    if (user) {
+    if (user && userData) {
       return (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -116,9 +126,11 @@ export function Header() {
               </div>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href="/admin/orders">Admin</Link>
-            </DropdownMenuItem>
+            {userData.isAdmin && (
+              <DropdownMenuItem asChild>
+                <Link href="/admin/orders">Admin</Link>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onClick={handleSignOut}>
               <LogOut className="mr-2 h-4 w-4" />
               <span>Cerrar Sesión</span>

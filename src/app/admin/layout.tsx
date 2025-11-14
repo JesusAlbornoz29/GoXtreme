@@ -5,10 +5,10 @@ import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { SidebarProvider, Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarContent, SidebarHeader, SidebarInset } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import { Package, ShoppingCart } from 'lucide-react';
 import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
 export default function AdminLayout({
   children,
@@ -40,40 +40,39 @@ export default function AdminLayout({
     );
   }
 
+  const menuItems = [
+    { href: '/admin/orders', label: 'Órdenes', icon: ShoppingCart },
+    { href: '/admin/products', label: 'Productos', icon: Package },
+  ]
+
   return (
-    <SidebarProvider>
-      <div className="pt-16">
-        <Sidebar>
-          <SidebarContent>
-            <SidebarHeader>
-               <h2 className="text-xl font-bold">Admin</h2>
-            </SidebarHeader>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/orders')}>
-                  <Link href="/admin/orders">
-                    <ShoppingCart />
-                    <span>Órdenes</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/products')}>
-                  <Link href="/admin/products">
-                    <Package />
-                    <span>Productos</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarContent>
-        </Sidebar>
-        <SidebarInset>
-          <div className="p-4 sm:p-6 lg:p-8">
-              {children}
-          </div>
-        </SidebarInset>
-      </div>
-    </SidebarProvider>
+    <div className="flex min-h-[calc(100vh-4rem)] pt-16">
+      <aside className="w-64 flex-shrink-0 border-r border-border bg-card p-4">
+        <h2 className="text-xl font-bold mb-4">Admin</h2>
+        <nav className="flex flex-col gap-2">
+            {menuItems.map((item) => {
+                const isActive = pathname.startsWith(item.href);
+                return (
+                    <Link
+                        key={item.href}
+                        href={item.href}
+                        className={cn(
+                            "flex items-center gap-3 rounded-md px-3 py-2 text-muted-foreground transition-all hover:text-primary",
+                            isActive && "bg-muted text-primary"
+                        )}
+                        >
+                        <item.icon className="h-4 w-4" />
+                        <span>{item.label}</span>
+                    </Link>
+                )
+            })}
+        </nav>
+      </aside>
+      <main className="flex-1 overflow-y-auto">
+        <div className="p-4 sm:p-6 lg:p-8">
+            {children}
+        </div>
+      </main>
+    </div>
   );
 }

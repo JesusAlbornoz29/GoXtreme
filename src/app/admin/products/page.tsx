@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
     Table,
     TableBody,
@@ -27,11 +27,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function AdminProductsPage() {
     const [products, setProducts] = useState<Product[]>(initialProducts);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [currentProduct, setCurrentProduct] = useState<Partial<Product> | null>(null);
+
+    const categories = useMemo(() => [...new Set(products.map(p => p.category))], [products]);
 
     const handleSave = () => {
         if (!currentProduct) return;
@@ -44,7 +48,7 @@ export default function AdminProductsPage() {
             const newProduct: Product = {
                 ...currentProduct,
                 id: `prod-${Date.now()}`,
-                imageId: `img-${Date.now()}`
+                imageId: currentProduct.imageId || `img-${Date.now()}`
             } as Product;
             setProducts([...products, newProduct]);
         }
@@ -53,7 +57,7 @@ export default function AdminProductsPage() {
     }
 
     const handleAddNew = () => {
-        setCurrentProduct({ name: '', description: '', price: 0, category: '', subCategory: ''});
+        setCurrentProduct({ name: '', description: '', price: 0, category: '', subCategory: '' , imageId: '' });
         setIsDialogOpen(true);
     }
 
@@ -113,35 +117,75 @@ export default function AdminProductsPage() {
         </div>
         
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                <DialogTitle>{currentProduct?.id ? 'Editar Producto' : 'Añadir Nuevo Producto'}</DialogTitle>
-                <DialogDescription>
-                    Rellena los detalles del producto aquí. Haz clic en guardar cuando hayas terminado.
-                </DialogDescription>
+                  <DialogTitle>{currentProduct?.id ? 'Editar Producto' : 'Añadir Nuevo Producto'}</DialogTitle>
+                  <DialogDescription>
+                      Rellena los detalles del producto aquí. Haz clic en guardar cuando hayas terminado.
+                  </DialogDescription>
                 </DialogHeader>
-                <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="name" className="text-right">Nombre</Label>
-                        <Input id="name" value={currentProduct?.name} onChange={(e) => setCurrentProduct({...currentProduct, name: e.target.value})} className="col-span-3" />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="description" className="text-right">Descripción</Label>
-                        <Textarea id="description" value={currentProduct?.description} onChange={(e) => setCurrentProduct({...currentProduct, description: e.target.value})} className="col-span-3" />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="price" className="text-right">Precio</Label>
-                        <Input id="price" type="number" value={currentProduct?.price} onChange={(e) => setCurrentProduct({...currentProduct, price: parseFloat(e.target.value)})} className="col-span-3" />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="category" className="text-right">Categoría</Label>
-                        <Input id="category" value={currentProduct?.category} onChange={(e) => setCurrentProduct({...currentProduct, category: e.target.value})} className="col-span-3" />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="subCategory" className="text-right">Subcategoría</Label>
-                        <Input id="subCategory" value={currentProduct?.subCategory} onChange={(e) => setCurrentProduct({...currentProduct, subCategory: e.target.value})} className="col-span-3" />
-                    </div>
-                </div>
+                <ScrollArea className="max-h-[70vh] pr-6">
+                  <div className="grid gap-4 py-4">
+                      <div className="grid grid-cols-4 items-center gap-4">
+                          <Label htmlFor="name" className="text-right">Nombre</Label>
+                          <Input id="name" value={currentProduct?.name} onChange={(e) => setCurrentProduct({...currentProduct, name: e.target.value})} className="col-span-3" />
+                      </div>
+                      <div className="grid grid-cols-4 items-start gap-4">
+                          <Label htmlFor="description" className="text-right pt-2">Descripción</Label>
+                          <Textarea id="description" value={currentProduct?.description} onChange={(e) => setCurrentProduct({...currentProduct, description: e.target.value})} className="col-span-3" />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                          <Label htmlFor="price" className="text-right">Precio</Label>
+                          <Input id="price" type="number" value={currentProduct?.price} onChange={(e) => setCurrentProduct({...currentProduct, price: parseFloat(e.target.value)})} className="col-span-3" />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                          <Label htmlFor="category" className="text-right">Categoría</Label>
+                           <Select
+                              value={currentProduct?.category}
+                              onValueChange={(value) => {
+                                if (value === 'nueva-categoria') {
+                                  const newCategory = prompt('Introduce el nombre de la nueva categoría:');
+                                  if (newCategory) {
+                                    setCurrentProduct({...currentProduct, category: newCategory});
+                                  }
+                                } else {
+                                  setCurrentProduct({...currentProduct, category: value});
+                                }
+                              }}
+                            >
+                              <SelectTrigger className="col-span-3">
+                                <SelectValue placeholder="Selecciona una categoría" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {categories.map(cat => (
+                                  <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                                ))}
+                                <SelectItem value="nueva-categoria">Crear nueva categoría...</SelectItem>
+                              </SelectContent>
+                            </Select>
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                          <Label htmlFor="subCategory" className="text-right">Subcategoría</Label>
+                          <Input id="subCategory" value={currentProduct?.subCategory} onChange={(e) => setCurrentProduct({...currentProduct, subCategory: e.target.value})} className="col-span-3" />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                          <Label htmlFor="imageId" className="text-right">ID de Imagen</Label>
+                          <Input id="imageId" placeholder="ej: deck-nebula" value={currentProduct?.imageId} onChange={(e) => setCurrentProduct({...currentProduct, imageId: e.target.value})} className="col-span-3" />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                          <Label htmlFor="imageUrl1" className="text-right">URL Imagen 1</Label>
+                          <Input id="imageUrl1" placeholder="https://..." className="col-span-3" />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                          <Label htmlFor="imageUrl2" className="text-right">URL Imagen 2</Label>
+                          <Input id="imageUrl2" placeholder="https://..." className="col-span-3" />
+                      </div>
+                       <div className="grid grid-cols-4 items-center gap-4">
+                          <Label htmlFor="imageUrl3" className="text-right">URL Imagen 3</Label>
+                          <Input id="imageUrl3" placeholder="https://..." className="col-span-3" />
+                      </div>
+                  </div>
+                </ScrollArea>
                 <DialogFooter>
                     <DialogClose asChild>
                         <Button variant="outline">Cancelar</Button>

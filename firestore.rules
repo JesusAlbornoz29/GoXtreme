@@ -2,38 +2,65 @@
  * @fileoverview Firestore Security Rules for the GoXtreme application.
  *
  * Core Philosophy:
- * This ruleset enforces a combination of public read access for product catalogs and store information,
- * coupled with strict user-ownership for shopping carts, orders, and related data. This model ensures
- * that users can freely browse products and stores, but only they can manage their own shopping carts and orders.
+ * This ruleset enforces a strict user-ownership model for private data (shopping carts,
+ * orders, AI recommendations) nested under `/users/{userId}`. Public data (products, stores)
+ * is readable by all.
  *
  * Data Structure:
- * - /products/{productId}: Publicly readable product catalog.
- * - /users/{userId}/cartItems/{cartItemId}: Shopping cart items, owned by individual users.
- * - /users/{userId}/orders/{orderId}: Order history for individual users.
- * - /users/{userId}/orders/{orderId}/orderItems/{orderItemId}: Line items for a specific order.
- * - /productRecommendations/{productId}/recommendations/{recommendationId}: Product recommendations, publicly readable.
- * - /stores/{storeId}: Publicly readable store information.
+ * - /products/{productId}: Public product catalog.
+ * - /users/{userId}: User profiles, accessible only to the owning user.
+ * - /users/{userId}/shoppingCarts/{shoppingCartId}: User-specific shopping carts, accessible only to the owning user.
+ * - /users/{userId}/shoppingCarts/{shoppingCartId}/shoppingCartItems/{shoppingCartItemId}: Items within a user's cart.
+ * - /users/{userId}/orders/{orderId}: User-specific orders, accessible only to the owning user.
+ * - /users/{userId}/orders/{orderId}/orderItems/{orderItemId}: Items within a user's order.
+ * - /users/{userId}/aiRecommendations/{recommendationId}: AI product recommendations for a user, accessible only to the owning user.
+ * - /stores/{storeId}: Public store location information.
  *
  * Key Security Decisions:
- * - Products and Stores: Read access is completely public. Write access is denied to all.
- * - User Data (carts, orders): Strict user-ownership is enforced via path-based rules.
- * - Product Recommendations: Read access is completely public. Write access is denied to all.
- * - No user listing: Listing the `/users` collection is implicitly denied because there is no rule for it.
+ * - User listing is implicitly denied (no `list` rule on `/users`).
+ * - Public collections (`/products`, `/stores`) are readable by all users.
+ * - Default security posture for ambiguous relationships is strict owner-only access.
  *
  * Denormalization for Authorization:
- * - User-owned data (cart items, orders) is nested under `/users/{userId}` to avoid needing `get()` calls
- *   to verify ownership. The `userId` path segment is directly compared against `request.auth.uid`.
+ * The data structure is designed to avoid `get()` calls within the rules. User-owned data
+ * is nested under `/users/{userId}`, enabling path-based authorization.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows anyone to read product information. Write operations are denied.
+     * @description Checks if the request is authenticated.
+     * @return {boolean} True if the request is authenticated, false otherwise.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user is the owner of the resource.
+     * @param {string} userId The user ID to compare against the request's authentication UID.
+     * @return {boolean} True if the user is the owner, false otherwise.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the authenticated user is the owner of the resource and the resource exists.
+     * @param {string} userId The user ID to compare against the request's authentication UID.
+     * @return {boolean} True if the user is the owner and the resource exists, false otherwise.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Security rules for the /products/{productId} collection.
      * @path /products/{productId}
-     * @allow (get, list): Any user, authenticated or not, can read product information.
-     * @deny (create, update, delete): No one can create, update, or delete products through the client.
-     * @principle Public read access for product catalog, no client-side writes.
+     * @allow (get, list) Any user can read product details.
+     * @deny (create, update, delete) No user can create, update, or delete products through the client.
+     * @principle Allows public read access to product information while restricting write access.
      */
     match /products/{productId} {
       allow get, list: if true;
@@ -41,87 +68,102 @@ service cloud.firestore {
     }
 
     /**
-     * @description Allows a user to manage their own shopping cart items.
-     * @path /users/{userId}/cartItems/{cartItemId}
-     * @allow (create): Authenticated user can create a cart item under their own user ID.
-     * @allow (get, list): Authenticated user can read their own cart items.
-     * @allow (update, delete): Authenticated user can update/delete their own cart items.
-     * @deny (create, update, delete): Any user who isn't the owner can't modify the cart.
-     * @principle Enforces user-ownership for shopping cart management.
+     * @description Security rules for the /users/{userId} collection.
+     * @path /users/{userId}
+     * @allow (create) Allows a user to create their own profile if the userId matches their auth UID.
+     * @allow (get, update, delete) Allows a user to read, update, and delete their own profile.
+     * @deny (list) Prevents listing all users.
+     * @deny (create) Prevents creating a user document with a mismatched ID.
+     * @principle Enforces document ownership and prevents unauthorized data access.
      */
-    match /users/{userId}/cartItems/{cartItemId} {
-      allow get, list: if isSignedIn() && isOwner(userId);
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isSignedIn() && isOwner(userId) && resource != null;
-      allow delete: if isSignedIn() && isExistingOwner(userId);
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Allows a user to manage their own orders.
+     * @description Security rules for the /users/{userId}/shoppingCarts/{shoppingCartId} collection.
+     * @path /users/{userId}/shoppingCarts/{shoppingCartId}
+     * @allow (create, get, update, delete, list) Allows a user to manage their own shopping carts.
+     * @deny Any other user attempting to access another user's shopping cart.
+     * @principle Enforces document ownership and prevents unauthorized data access.
+     */
+    match /users/{userId}/shoppingCarts/{shoppingCartId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Security rules for the /users/{userId}/shoppingCarts/{shoppingCartId}/shoppingCartItems/{shoppingCartItemId} collection.
+     * @path /users/{userId}/shoppingCarts/{shoppingCartId}/shoppingCartItems/{shoppingCartItemId}
+     * @allow (create, get, update, delete, list) Allows a user to manage items in their own shopping carts.
+     * @deny Any other user attempting to access another user's shopping cart items.
+     * @principle Enforces document ownership and prevents unauthorized data access.
+     */
+    match /users/{userId}/shoppingCarts/{shoppingCartId}/shoppingCartItems/{shoppingCartItemId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Security rules for the /users/{userId}/orders/{orderId} collection.
      * @path /users/{userId}/orders/{orderId}
-     * @allow (create): Authenticated user can create an order under their own user ID.
-     * @allow (get, list): Authenticated user can read their own order information.
-     * @allow (update, delete): Authenticated user can update/delete their own order information.
-     * @deny (create, update, delete): Any user who isn't the owner can't modify the order.
-     * @principle Enforces user-ownership for order management.
+     * @allow (create, get, update, delete, list) Allows a user to manage their own orders.
+     * @deny Any other user attempting to access another user's orders.
+     * @principle Enforces document ownership and prevents unauthorized data access.
      */
     match /users/{userId}/orders/{orderId} {
-      allow get, list: if isSignedIn() && isOwner(userId);
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isSignedIn() && isOwner(userId) && resource != null;
-      allow delete: if isSignedIn() && isExistingOwner(userId);
-
-      /**
-       * @description Allows a user to manage their own order items within an order.
-       * @path /users/{userId}/orders/{orderId}/orderItems/{orderItemId}
-       * @allow (create): Authenticated user can create an order item under their own user ID and order ID.
-       * @allow (get, list): Authenticated user can read their own order items.
-       * @allow (update, delete): Authenticated user can update/delete their own order items.
-       * @deny (create, update, delete): Any user who isn't the order owner can't modify order items.
-       * @principle Enforces user-ownership for order item management within an order.
-       */
-      match /orderItems/{orderItemId} {
-        allow get, list: if isSignedIn() && isOwner(userId);
-        allow create: if isSignedIn() && isOwner(userId);
-        allow update: if isSignedIn() && isOwner(userId) && resource != null;
-        allow delete: if isSignedIn() && isExistingOwner(userId);
-      }
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Allows anyone to read product recommendations. Write operations are denied.
-     * @path /productRecommendations/{productId}/recommendations/{recommendationId}
-     * @allow (get, list): Any user can read product recommendations.
-     * @deny (create, update, delete): No one can create, update, or delete product recommendations through the client.
-     * @principle Public read access for product recommendations, no client-side writes.
+     * @description Security rules for the /users/{userId}/orders/{orderId}/orderItems/{orderItemId} collection.
+     * @path /users/{userId}/orders/{orderId}/orderItems/{orderItemId}
+     * @allow (create, get, update, delete, list) Allows a user to manage items in their own orders.
+     * @deny Any other user attempting to access another user's order items.
+     * @principle Enforces document ownership and prevents unauthorized data access.
      */
-    match /productRecommendations/{productId}/recommendations/{recommendationId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+    match /users/{userId}/orders/{orderId}/orderItems/{orderItemId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Allows anyone to read store information. Write operations are denied.
+     * @description Security rules for the /users/{userId}/aiRecommendations/{recommendationId} collection.
+     * @path /users/{userId}/aiRecommendations/{recommendationId}
+     * @allow (create, get, update, delete, list) Allows a user to manage their own AI recommendations.
+     * @deny Any other user attempting to access another user's recommendations.
+     * @principle Enforces document ownership and prevents unauthorized data access.
+     */
+    match /users/{userId}/aiRecommendations/{recommendationId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Security rules for the /stores/{storeId} collection.
      * @path /stores/{storeId}
-     * @allow (get, list): Any user, authenticated or not, can read store information.
-     * @deny (create, update, delete): No one can create, update, or delete stores through the client.
-     * @principle Public read access for store information, no client-side writes.
+     * @allow (get, list) Any user can read store details.
+     * @deny (create, update, delete) No user can create, update, or delete stores through the client.
+     * @principle Allows public read access to store information while restricting write access.
      */
     match /stores/{storeId} {
       allow get, list: if true;
       allow create, update, delete: if false;
-    }
-
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
-
-    function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
     }
   }
 }

@@ -29,7 +29,7 @@
         },
         "category": {
           "type": "string",
-          "description": "Category of the product (e.g., 'Skateboards', 'Shoes', 'Apparel')."
+          "description": "Category of the product (e.g., skateboard, helmet, pads)."
         }
       },
       "required": [
@@ -41,19 +41,51 @@
         "category"
       ]
     },
+    "ShoppingCart": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ShoppingCart",
+      "type": "object",
+      "description": "Represents the user's shopping cart.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the shopping cart."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who owns this cart. (Relationship: User 1:1 ShoppingCart)"
+        },
+        "items": {
+          "type": "array",
+          "description": "Array of items in the shopping cart. (Relationship: ShoppingCart 1:N ShoppingCartItem)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "items"
+      ]
+    },
     "ShoppingCartItem": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "ShoppingCartItem",
       "type": "object",
-      "description": "Represents an item in the shopping cart.",
+      "description": "Represents an item within a shopping cart.",
       "properties": {
         "id": {
           "type": "string",
           "description": "Unique identifier for the shopping cart item."
         },
+        "shoppingCartId": {
+          "type": "string",
+          "description": "Reference to the ShoppingCart this item belongs to. (Relationship: ShoppingCart 1:N ShoppingCartItem)"
+        },
         "productId": {
           "type": "string",
-          "description": "Reference to Product. (Relationship: Product 1:N ShoppingCartItem)"
+          "description": "Reference to the Product being added to cart. (Relationship: Product 1:N ShoppingCartItem)"
         },
         "quantity": {
           "type": "number",
@@ -62,6 +94,7 @@
       },
       "required": [
         "id",
+        "shoppingCartId",
         "productId",
         "quantity"
       ]
@@ -70,15 +103,19 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Order",
       "type": "object",
-      "description": "Represents an order placed by a customer.",
+      "description": "Represents a customer order.",
       "properties": {
         "id": {
           "type": "string",
           "description": "Unique identifier for the order."
         },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who placed the order. (Relationship: User 1:N Order)"
+        },
         "orderDate": {
           "type": "string",
-          "description": "Date and time when the order was placed.",
+          "description": "Date when the order was placed.",
           "format": "date-time"
         },
         "totalAmount": {
@@ -87,24 +124,23 @@
         },
         "status": {
           "type": "string",
-          "description": "Status of the order (e.g., 'Pending', 'Shipped', 'Delivered')."
+          "description": "Status of the order (e.g., pending, processing, shipped, completed)."
         },
-        "shippingAddress": {
-          "type": "string",
-          "description": "Shipping address for the order."
-        },
-        "billingAddress": {
-          "type": "string",
-          "description": "Billing address for the order."
+        "items": {
+          "type": "array",
+          "description": "Items included in the order. (Relationship: Order 1:N OrderItem)",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
         "id",
+        "userId",
         "orderDate",
         "totalAmount",
         "status",
-        "shippingAddress",
-        "billingAddress"
+        "items"
       ]
     },
     "OrderItem": {
@@ -119,19 +155,19 @@
         },
         "orderId": {
           "type": "string",
-          "description": "Reference to Order. (Relationship: Order 1:N OrderItem)"
+          "description": "Reference to the Order this item belongs to. (Relationship: Order 1:N OrderItem)"
         },
         "productId": {
           "type": "string",
-          "description": "Reference to Product. (Relationship: Product 1:N OrderItem)"
+          "description": "Reference to the Product being ordered. (Relationship: Product 1:N OrderItem)"
         },
         "quantity": {
           "type": "number",
-          "description": "Quantity of the product in this order item."
+          "description": "Quantity of the product in the order."
         },
         "price": {
           "type": "number",
-          "description": "Price of the product at the time of the order."
+          "description": "Price of the product at the time of order."
         }
       },
       "required": [
@@ -140,6 +176,42 @@
         "productId",
         "quantity",
         "price"
+      ]
+    },
+    "AiRecommendation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AiRecommendation",
+      "type": "object",
+      "description": "Represents a product recommendation generated by AI.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the recommendation."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the user to whom the recommendation is for. (Relationship: User 1:N AiRecommendation)"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to the recommended Product. (Relationship: Product 1:N AiRecommendation)"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Reason for the recommendation (e.g., based on viewing history, items in cart)."
+        },
+        "recommendationDate": {
+          "type": "string",
+          "description": "Date when the recommendation was generated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "productId",
+        "reason",
+        "recommendationDate"
       ]
     },
     "Store": {
@@ -158,66 +230,76 @@
         },
         "address": {
           "type": "string",
-          "description": "Address of the store."
+          "description": "Street address of the store."
+        },
+        "city": {
+          "type": "string",
+          "description": "City where the store is located."
+        },
+        "state": {
+          "type": "string",
+          "description": "State where the store is located."
+        },
+        "zipCode": {
+          "type": "string",
+          "description": "Zip code of the store's location."
         },
         "latitude": {
           "type": "number",
-          "description": "Latitude of the store location."
+          "description": "Latitude coordinate of the store's location."
         },
         "longitude": {
           "type": "number",
-          "description": "Longitude of the store location."
+          "description": "Longitude coordinate of the store's location."
         }
       },
       "required": [
         "id",
         "name",
         "address",
+        "city",
+        "state",
+        "zipCode",
         "latitude",
         "longitude"
       ]
     },
-    "ProductRecommendation": {
+    "User": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "ProductRecommendation",
+      "title": "User",
       "type": "object",
-      "description": "Represents a product recommendation generated by AI.",
+      "description": "Represents a user of the application.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the recommendation."
+          "description": "Unique identifier for the user."
         },
-        "productId": {
+        "email": {
           "type": "string",
-          "description": "Reference to Product. (Relationship: Product 1:N ProductRecommendation)"
+          "description": "Email address of the user.",
+          "format": "email"
         },
-        "recommendedProductId": {
+        "firstName": {
           "type": "string",
-          "description": "Reference to Product. (Relationship: Product 1:N ProductRecommendation) The product that is being recommended."
+          "description": "First name of the user."
         },
-        "reason": {
+        "lastName": {
           "type": "string",
-          "description": "Reason for the recommendation (e.g., 'Based on viewing history', 'Frequently bought together')."
-        },
-        "confidenceScore": {
-          "type": "number",
-          "description": "Confidence score of the recommendation (0-1)."
+          "description": "Last name of the user."
         }
       },
       "required": [
         "id",
-        "productId",
-        "recommendedProductId",
-        "reason",
-        "confidenceScore"
+        "email",
+        "firstName",
+        "lastName"
       ]
     }
   },
   "auth": {
     "providers": [
       "password",
-      "anonymous",
-      "google.com"
+      "anonymous"
     ]
   },
   "firestore": {
@@ -229,31 +311,55 @@
           "schema": {
             "$ref": "#/backend/entities/Product"
           },
-          "description": "Stores product information.",
+          "description": "Stores product information. Accessible to all users for viewing product details.",
           "params": [
             {
               "name": "productId",
-              "description": "Unique identifier for the product."
+              "description": "The unique identifier for the product."
             }
           ]
         }
       },
       {
-        "path": "/users/{userId}/cartItems/{cartItemId}",
+        "path": "/users/{userId}/shoppingCarts/{shoppingCartId}",
+        "definition": {
+          "entityName": "ShoppingCart",
+          "schema": {
+            "$ref": "#/backend/entities/ShoppingCart"
+          },
+          "description": "Stores shopping cart information for each user. Only the user can access their own shopping cart.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "shoppingCartId",
+              "description": "The unique identifier for the shopping cart."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/shoppingCarts/{shoppingCartId}/shoppingCartItems/{shoppingCartItemId}",
         "definition": {
           "entityName": "ShoppingCartItem",
           "schema": {
             "$ref": "#/backend/entities/ShoppingCartItem"
           },
-          "description": "Stores shopping cart items for each user.",
+          "description": "Stores individual items within a shopping cart. Only the user can access items in their own cart.",
           "params": [
             {
               "name": "userId",
-              "description": "Unique identifier for the user."
+              "description": "The unique identifier for the user."
             },
             {
-              "name": "cartItemId",
-              "description": "Unique identifier for the shopping cart item."
+              "name": "shoppingCartId",
+              "description": "The unique identifier for the shopping cart."
+            },
+            {
+              "name": "shoppingCartItemId",
+              "description": "The unique identifier for the shopping cart item."
             }
           ]
         }
@@ -265,15 +371,15 @@
           "schema": {
             "$ref": "#/backend/entities/Order"
           },
-          "description": "Stores order information for each user.",
+          "description": "Stores order information for each user. Only the user and admin can access the order details.",
           "params": [
             {
               "name": "userId",
-              "description": "Unique identifier for the user."
+              "description": "The unique identifier for the user."
             },
             {
               "name": "orderId",
-              "description": "Unique identifier for the order."
+              "description": "The unique identifier for the order."
             }
           ]
         }
@@ -285,39 +391,39 @@
           "schema": {
             "$ref": "#/backend/entities/OrderItem"
           },
-          "description": "Stores order items for each order.",
+          "description": "Stores individual items within an order. Only the user and admin can access items in their orders.",
           "params": [
             {
               "name": "userId",
-              "description": "Unique identifier for the user."
+              "description": "The unique identifier for the user."
             },
             {
               "name": "orderId",
-              "description": "Unique identifier for the order."
+              "description": "The unique identifier for the order."
             },
             {
               "name": "orderItemId",
-              "description": "Unique identifier for the order item."
+              "description": "The unique identifier for the order item."
             }
           ]
         }
       },
       {
-        "path": "/productRecommendations/{productId}/recommendations/{recommendationId}",
+        "path": "/users/{userId}/aiRecommendations/{recommendationId}",
         "definition": {
-          "entityName": "ProductRecommendation",
+          "entityName": "AiRecommendation",
           "schema": {
-            "$ref": "#/backend/entities/ProductRecommendation"
+            "$ref": "#/backend/entities/AiRecommendation"
           },
-          "description": "Stores product recommendations, grouped by product.",
+          "description": "Stores product recommendations generated by AI for each user. Only the user can access their own recommendations.",
           "params": [
             {
-              "name": "productId",
-              "description": "Unique identifier for the product."
+              "name": "userId",
+              "description": "The unique identifier for the user."
             },
             {
               "name": "recommendationId",
-              "description": "Unique identifier for the recommendation."
+              "description": "The unique identifier for the AI recommendation."
             }
           ]
         }
@@ -329,17 +435,32 @@
           "schema": {
             "$ref": "#/backend/entities/Store"
           },
-          "description": "Stores store information.",
+          "description": "Stores store location information. Accessible to all users for finding stores.",
           "params": [
             {
               "name": "storeId",
-              "description": "Unique identifier for the store."
+              "description": "The unique identifier for the store."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
             }
           ]
         }
       }
     ],
-    "reasoning": "The Firestore data structure is designed to support the GoXtreme application's features, including product catalog, shopping cart, order management, AI product recommendations, and store locator. The design prioritizes security, scalability, and debuggability, adhering to the principles of Authorization Independence, Clarity of Intent, DBAC (Database-Based Access Control), and QAPs (Rules are not Filters). Authorization Independence is achieved through denormalization where needed, eliminating the need for `get()` calls in security rules.\n\n**Authorization Independence and QAPs:**\n\n*   **Products:** The `/products` collection stores product information. Since products are generally public, no specific ownership or membership model is needed, thus simplifying security rules and enabling efficient listing (QAPs).\n*   **Shopping Carts:** Shopping cart items are stored in a subcollection `/users/{userId}/cartItems/{cartItemId}`. This path-based ownership ensures that only the authenticated user can access their shopping cart. This also allows for secure listing of cart items associated with a specific user (QAPs).\n*   **Orders and Order Items:** Orders are stored in `/users/{userId}/orders/{orderId}`, again using path-based ownership.  Order items are in a subcollection `/users/{userId}/orders/{orderId}/orderItems/{orderItemId}`.  This structure ensures that only the user who created the order can access it and its associated items. This enables secure listing of a user's orders and the order items associated with a specific order (QAPs).\n*   **Product Recommendations:**  Product recommendations are stored in the `/productRecommendations/{productId}/recommendations/{recommendationId}` collection group, with `/productRecommendations/{productId}` being a singleton document acting as a named resource (NR) to associate recommendations. This structure allows for efficient retrieval of recommendations based on a given product. No denormalization is required here, as no authorization is required for displaying the list of recommendations related to a given product id. It is assumed any user can access the recommendations for any given product.\n*   **Stores:** The `/stores` collection stores store information.  Similar to products, stores are generally public, so no specific authorization model is needed, which simplifies security rules and supports listing stores (QAPs).\n\nThis structure enables clear and concise security rules, leveraging path-based ownership and avoiding complex hierarchical authorization dependencies.  Each top-level collection and subcollection is designed with a specific security posture, enabling straightforward rule creation and maintenance. The denormalization of membership data, where needed, ensures Authorization Independence and enables atomic operations. Segregation enforces homogeneous security posture and supports QAPs."
+    "reasoning": "The Firestore data structure is designed to support the GoXtreme application's product catalog, shopping cart, order management, AI recommendations, and store locator features. It prioritizes authorization independence and clarity for security rules.\n\n**Authorization Independence:**\n\n*   User-owned data (shopping carts, orders, AI recommendations) is stored under `/users/{userId}`. This eliminates the need for `get()` calls to verify ownership, as the path itself establishes the user's authority.\n*   The design leverages path-based authorization for user-specific data. By storing shopping carts, orders, and AI recommendations under the `/users/{userId}` collection, the security rules can easily enforce that only the authenticated user can access their own data.\n\n**Structural Segregation & QAPs (Rules are not Filters):**\n\n*   Products and Stores are in root-level collections (`/products`, `/stores`). This segregation allows listing all products or stores without complex filtering or security implications.\n\n**Access Modeling:**\n\n*   Private data is located at paths prefixed by `/users/{userId}`.\n\nThis structure enables efficient and secure data access while adhering to the principles of authorization independence, clarity, and separation of concerns."
   }
 }
-    

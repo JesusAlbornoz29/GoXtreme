@@ -42,8 +42,6 @@ export default function Home() {
       .filter((p) => p.category === 'Ropa' || p.category === 'Calzados')
       .sort(() => 0.5 - Math.random());
   }, []);
-  
-  const shoes = products.filter((p) => p.category === 'Calzados');
 
   return (
     <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8">
@@ -82,13 +80,6 @@ export default function Home() {
             Ropa
           </h2>
           <ProductCarousel products={clothingAndShoes} />
-        </div>
-
-        <div>
-          <h2 className="text-3xl font-headline font-bold text-accent mb-6">
-            Calzados
-          </h2>
-          <ProductCarousel products={shoes} />
         </div>
       </section>
     </div>

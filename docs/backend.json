@@ -57,14 +57,26 @@
           "type": "number",
           "description": "The price of the product."
         },
-        "imageUrl": {
+        "imageUrls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          },
+          "description": "URLs of the product images."
+        },
+        "videoUrl": {
           "type": "string",
-          "description": "URL of the product image.",
+          "description": "URL of the product video.",
           "format": "uri"
         },
         "category": {
           "type": "string",
           "description": "The category of the product."
+        },
+        "subCategory": {
+          "type": "string",
+          "description": "The sub-category of the product."
         }
       },
       "required": [
@@ -72,8 +84,9 @@
         "name",
         "description",
         "price",
-        "imageUrl",
-        "category"
+        "imageUrls",
+        "category",
+        "subCategory"
       ]
     },
     "CartItem": {
@@ -227,6 +240,51 @@
         "recommendationDate",
         "reason"
       ]
+    },
+    "BusinessStrategy": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BusinessStrategy",
+      "type": "object",
+      "description": "Represents AI-generated business strategy recommendations.",
+      "properties": {
+        "inventorySuggestions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": {"type": "string"},
+              "productName": {"type": "string"},
+              "suggestion": {"type": "string"},
+              "reason": {"type": "string"}
+            }
+          }
+        },
+        "pricingSuggestions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": {"type": "string"},
+              "productName": {"type": "string"},
+              "currentPrice": {"type": "number"},
+              "suggestedPrice": {"type": "number"},
+              "reason": {"type": "string"}
+            }
+          }
+        },
+        "promotionSuggestions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": {"type": "string"},
+              "productName": {"type": "string"},
+              "suggestion": {"type": "string"},
+              "reason": {"type": "string"}
+            }
+          }
+        }
+      }
     }
   },
   "auth": {

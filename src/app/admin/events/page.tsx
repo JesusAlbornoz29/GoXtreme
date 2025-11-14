@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import {
     Table,
     TableBody,
@@ -11,7 +10,7 @@ import {
     TableRow,
   } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { skateEvents as initialEvents, updateEvent, deleteEvent } from '@/lib/data';
+import { updateEvent, deleteEvent } from '@/lib/data';
 import type { SkateEvent } from '@/lib/types';
 import { PlusCircle, Edit, Trash2 } from 'lucide-react';
 import {
@@ -26,27 +25,30 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from '@/components/ui/textarea';
+import { useCollection, useMemoFirebase, useFirestore } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useRouter } from 'next/navigation';
 
 export default function AdminEventsPage() {
-    const [events, setEvents] = useState<SkateEvent[]>(initialEvents);
+    const firestore = useFirestore();
+    const router = useRouter();
+    const eventsQuery = useMemoFirebase(() => collection(firestore, 'skateEvents'), [firestore]);
+    const { data: events, isLoading } = useCollection<SkateEvent>(eventsQuery);
+
     const [currentEvent, setCurrentEvent] = useState<Partial<SkateEvent> | null>(null);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-    const handleSave = () => {
+    const handleSave = async () => {
         if (!currentEvent || !currentEvent.name || !currentEvent.address || !currentEvent.date || !currentEvent.imageUrl) {
             alert('Por favor completa todos los campos.');
             return;
         }
 
         const id = currentEvent.id || `evt-${Date.now()}`;
-        const updated = updateEvent(id, { ...currentEvent, id });
-
-        if (currentEvent.id) {
-            setEvents(events.map(e => e.id === id ? updated! : e));
-        } else {
-            setEvents([updated!, ...events]);
-        }
+        await updateEvent(id, { ...currentEvent, id } as SkateEvent);
         resetDialog();
+        router.refresh();
     }
 
     const resetDialog = () => {
@@ -64,10 +66,10 @@ export default function AdminEventsPage() {
         setIsDialogOpen(true);
     }
 
-    const handleDelete = (eventId: string) => {
+    const handleDelete = async (eventId: string) => {
         if(confirm('¿Estás seguro de que quieres eliminar este evento?')) {
-            deleteEvent(eventId);
-            setEvents(events.filter(e => e.id !== eventId));
+            await deleteEvent(eventId);
+            router.refresh();
         }
     }
 
@@ -94,7 +96,13 @@ export default function AdminEventsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {events.map((event) => (
+              {isLoading ? (
+                 [...Array(3)].map((_, i) => (
+                    <TableRow key={i}>
+                        <TableCell colSpan={4}><Skeleton className="h-8 w-full"/></TableCell>
+                    </TableRow>
+                 ))
+              ) : events?.map((event) => (
                 <TableRow key={event.id}>
                   <TableCell className="font-medium">{event.name}</TableCell>
                   <TableCell>{new Date(event.date).toLocaleDateString('es-ES')}</TableCell>

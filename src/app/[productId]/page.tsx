@@ -8,8 +8,8 @@ import { Button } from '@/components/ui/button';
 import { useCart } from '@/hooks/use-cart';
 import { useViewingHistory } from '@/hooks/use-viewing-history';
 import { AiRecommendations } from '@/components/ai-recommendations';
-import { ShoppingCart, ChevronLeft, ChevronRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { ShoppingCart } from 'lucide-react';
+import { motion } from 'framer-motion';
 import {
   Carousel,
   CarouselContent,
@@ -18,6 +18,8 @@ import {
   CarouselPrevious,
   type CarouselApi,
 } from "@/components/ui/carousel"
+import type { Product } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -25,11 +27,23 @@ export default function ProductDetailPage() {
   const { addToCart } = useCart();
   const { addProductToHistory } = useViewingHistory();
 
-  const product = typeof productId === 'string' ? findProduct(productId) : undefined;
-  
+  const [product, setProduct] = useState<Product | undefined | null>(null);
   const [api, setApi] = useState<CarouselApi>()
   const [current, setCurrent] = useState(0)
   const [count, setCount] = useState(0)
+
+  useEffect(() => {
+    async function fetchProduct() {
+        if (typeof productId === 'string') {
+            const fetchedProduct = await findProduct(productId);
+            setProduct(fetchedProduct);
+            if (fetchedProduct) {
+              addProductToHistory(fetchedProduct.id);
+            }
+        }
+    }
+    fetchProduct();
+  }, [productId, addProductToHistory]);
 
   useEffect(() => {
     if (!api) {
@@ -44,14 +58,24 @@ export default function ProductDetailPage() {
     })
   }, [api])
 
+  if (product === null) {
+    return (
+        <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <Skeleton className="w-full aspect-[3/4] rounded-lg" />
+                <div className="flex flex-col justify-center space-y-4">
+                    <Skeleton className="h-6 w-1/4" />
+                    <Skeleton className="h-12 w-3/4" />
+                    <Skeleton className="h-10 w-1/3" />
+                    <Skeleton className="h-24 w-full" />
+                    <Skeleton className="h-12 w-48" />
+                </div>
+            </div>
+        </div>
+    );
+  }
 
-  useEffect(() => {
-    if (product) {
-      addProductToHistory(product.id);
-    }
-  }, [product, addProductToHistory]);
-
-  if (!product) {
+  if (product === undefined) {
     notFound();
   }
 
@@ -70,7 +94,6 @@ export default function ProductDetailPage() {
 
   const videoEmbedUrl = hasVideo ? getYouTubeEmbedUrl(product.videoUrl!) : null;
 
-
   return (
     <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
@@ -85,12 +108,12 @@ export default function ProductDetailPage() {
               <CarouselContent>
                 {product.imageUrls.map((url, index) => (
                   <CarouselItem key={index}>
-                     <div className="aspect-w-3 aspect-h-4">
+                     <div className="aspect-[3/4] relative">
                         <Image
                             src={url}
                             alt={`${product.name} - image ${index + 1}`}
                             fill
-                            className="w-full h-full object-cover rounded-lg"
+                            className="object-cover rounded-lg"
                             priority={index === 0}
                         />
                      </div>
@@ -98,7 +121,7 @@ export default function ProductDetailPage() {
                 ))}
                 {videoEmbedUrl && (
                   <CarouselItem>
-                     <div className="aspect-w-3 aspect-h-4">
+                     <div className="aspect-[3/4] relative">
                         <iframe 
                             src={videoEmbedUrl}
                             title={product.name}
@@ -145,7 +168,7 @@ export default function ProductDetailPage() {
       </div>
 
       <div className="mt-16 md:mt-24">
-        <AiRecommendations />
+        <AiRecommendations currentProductId={product.id} />
       </div>
     </div>
   );

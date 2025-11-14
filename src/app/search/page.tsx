@@ -2,27 +2,35 @@
 
 import { useState, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { products } from '@/lib/data';
 import { ProductCard } from '@/components/product-card';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import type { Product } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 function SearchPageContent() {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
   const [searchTerm, setSearchTerm] = useState(initialQuery);
 
+  const firestore = useFirestore();
+  const productsQuery = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
+  const { data: products, isLoading } = useCollection<Product>(productsQuery);
+
   const filteredProducts = useMemo(() => {
+    if (!products) return [];
     const activeProducts = products.filter(p => p.status === 'active' && p.stock > 0);
     if (!searchTerm) return activeProducts;
     return activeProducts.filter((product) =>
       product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       product.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
       product.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.subCategory.toLowerCase().includes(searchTerm.toLowerCase())
+      (product.subCategory && product.subCategory.toLowerCase().includes(searchTerm.toLowerCase()))
     );
-  }, [searchTerm]);
+  }, [searchTerm, products]);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -49,10 +57,22 @@ function SearchPageContent() {
       </div>
 
        <h1 className="text-3xl font-headline font-bold text-accent mb-8">
-        Resultados para &quot;{searchTerm}&quot; ({filteredProducts.length})
+        Resultados para &quot;{searchTerm}&quot; ({isLoading ? '...' : filteredProducts.length})
        </h1>
 
-      {filteredProducts.length > 0 ? (
+      {isLoading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            {[...Array(8)].map((_, i) => (
+                <div key={i} className="flex flex-col space-y-3">
+                    <Skeleton className="h-[400px] w-full rounded-lg" />
+                    <div className="space-y-2">
+                        <Skeleton className="h-4 w-[250px]" />
+                        <Skeleton className="h-4 w-[200px]" />
+                    </div>
+                </div>
+            ))}
+        </div>
+      ) : filteredProducts.length > 0 ? (
         <motion.div
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
           variants={containerVariants}

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
@@ -11,7 +10,7 @@ import {
     TableRow,
   } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { products as initialProducts, updateProduct } from '@/lib/data';
+import { updateProduct, deleteProduct, getProducts } from '@/lib/data';
 import type { Product } from '@/lib/types';
 import { PlusCircle, Edit, Trash2, ChevronLeft, ChevronRight, Zap, Timer } from 'lucide-react';
 import {
@@ -33,11 +32,18 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import { CountdownTimer } from '@/components/countdown-timer';
+import { useCollection, useMemoFirebase } from '@/firebase';
+import { collection, Timestamp } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const URUGUAY_VAT = 0.22;
 
 export default function AdminProductsPage() {
-    const [products, setProducts] = useState<Product[]>(initialProducts);
+    const firestore = useFirestore();
+    const productsQuery = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
+    const { data: products, isLoading, error } = useCollection<Product>(productsQuery);
+
     const [currentProduct, setCurrentProduct] = useState<Partial<Product> | null>(null);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
 
@@ -61,10 +67,10 @@ export default function AdminProductsPage() {
         }
     }, [currentProduct?.baseCost, currentProduct?.desiredProfit, currentProduct?.salePrice]);
 
-    const categories = useMemo(() => [...new Set(initialProducts.map(p => p.category))], []);
+    const categories = useMemo(() => [...new Set(products?.map(p => p.category) || [])], [products]);
     
     const subCategoriesByCategory = useMemo(() => {
-        return initialProducts.reduce((acc, product) => {
+        return products?.reduce((acc, product) => {
             if (!product.category || !product.subCategory) return acc;
             if (!acc[product.category]) {
                 acc[product.category] = [];
@@ -73,17 +79,18 @@ export default function AdminProductsPage() {
                 acc[product.category].push(product.subCategory);
             }
             return acc;
-        }, {} as Record<string, string[]>);
-    }, []);
+        }, {} as Record<string, string[]>) || {};
+    }, [products]);
 
     const paginatedProducts = useMemo(() => {
+        if (!products) return [];
         const startIndex = (currentPage - 1) * itemsPerPage;
         return products.slice(startIndex, startIndex + itemsPerPage);
     }, [products, currentPage, itemsPerPage]);
 
-    const totalPages = Math.ceil(products.length / itemsPerPage);
+    const totalPages = Math.ceil((products?.length || 0) / itemsPerPage);
 
-    const handleSave = () => {
+    const handleSave = async () => {
         let productToSave = { ...currentProduct };
     
         if (isNewCategory && newCategoryName) {
@@ -102,25 +109,16 @@ export default function AdminProductsPage() {
             alert('Para activar una Oferta Relámpago, debes establecer un Precio de Oferta válido.');
             return;
         }
-    
-        if (productToSave.id) {
-            const updatedProduct = updateProduct(productToSave.id, productToSave as Product);
-            if (updatedProduct) {
-                setProducts(products.map(p => p.id === productToSave!.id ? updatedProduct : p));
-            }
-        } else {
-            const newProductData: Omit<Product, 'id'> = {
-                ...productToSave,
-                imageUrls: productToSave.imageUrls || [],
-                status: productToSave.status || 'active',
-                stock: productToSave.stock || 0,
-            } as Omit<Product, 'id'>;
 
-            const newId = `prod-${Date.now()}`;
-            const newProduct: Product = { id: newId, ...newProductData };
-            updateProduct(newId, newProduct);
-            setProducts([newProduct, ...products]);
+        const id = productToSave.id || `prod-${Date.now()}`;
+        
+        // Convert ISO string back to Timestamp if it is a string
+        if (typeof productToSave.hotOfferUntil === 'string') {
+          productToSave.hotOfferUntil = Timestamp.fromDate(new Date(productToSave.hotOfferUntil));
         }
+
+        await updateProduct(id, productToSave as Product);
+
         resetDialog();
         router.refresh();
     }
@@ -144,9 +142,10 @@ export default function AdminProductsPage() {
         setIsDialogOpen(true);
     }
 
-    const handleDelete = (productId: string) => {
+    const handleDelete = async (productId: string) => {
         if(confirm('¿Estás seguro de que quieres eliminar este producto?')) {
-            setProducts(products.filter(p => p.id !== productId));
+            await deleteProduct(productId);
+            router.refresh();
         }
     }
     
@@ -226,8 +225,18 @@ export default function AdminProductsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginatedProducts.map((product) => {
-                const isHot = product.hotOfferUntil && new Date(product.hotOfferUntil) > new Date();
+              {isLoading ? (
+                [...Array(5)].map((_, i) => (
+                    <TableRow key={i}>
+                        <TableCell colSpan={6}>
+                            <Skeleton className="h-8 w-full"/>
+                        </TableCell>
+                    </TableRow>
+                ))
+              ) : paginatedProducts.map((product) => {
+                const offerUntil = product.hotOfferUntil ? (product.hotOfferUntil as any).toDate ? (product.hotOfferUntil as any).toDate() : new Date(product.hotOfferUntil as string) : null;
+                const isHot = offerUntil && offerUntil > new Date();
+
                 return (
                     <TableRow key={product.id} className={cn(product.status === 'paused' && 'bg-muted/50')}>
                     <TableCell>
@@ -237,10 +246,10 @@ export default function AdminProductsPage() {
                     </TableCell>
                     <TableCell className="font-medium">{product.name}</TableCell>
                     <TableCell>
-                        {isHot ? (
+                        {isHot && product.hotOfferUntil ? (
                             <div className="flex items-center gap-2 text-yellow-400 font-bold">
                                 <Timer className="h-4 w-4" />
-                                <CountdownTimer expiryTimestamp={product.hotOfferUntil!} />
+                                <CountdownTimer expiryTimestamp={offerUntil.toISOString()} />
                             </div>
                         ) : (
                             <span className="text-muted-foreground">-</span>
@@ -343,9 +352,9 @@ export default function AdminProductsPage() {
                                     />
                                 </div>
                                 <div className="flex items-center justify-between">
-                                    {currentProduct?.hotOfferUntil && new Date(currentProduct.hotOfferUntil) > new Date() ? (
+                                    {currentProduct?.hotOfferUntil && new Date(currentProduct.hotOfferUntil as string) > new Date() ? (
                                         <div className='flex items-center gap-2 text-sm'>
-                                            <span>Activa hasta: {new Date(currentProduct.hotOfferUntil).toLocaleString()}</span>
+                                            <span>Activa hasta: {new Date(currentProduct.hotOfferUntil as string).toLocaleString()}</span>
                                             <Button variant="ghost" size="sm" onClick={() => setCurrentProduct({...currentProduct, hotOfferUntil: undefined, salePrice: undefined})}>Cancelar</Button>
                                         </div>
                                     ) : (
@@ -441,5 +450,3 @@ export default function AdminProductsPage() {
       </div>
     );
 }
-
-    

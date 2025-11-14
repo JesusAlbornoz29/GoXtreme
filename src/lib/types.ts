@@ -1,3 +1,5 @@
+import type { Timestamp } from 'firebase/firestore';
+
 export type Product = {
   id: string;
   name: string;
@@ -12,7 +14,7 @@ export type Product = {
   subCategory: string;
   stock: number;
   status: 'active' | 'paused';
-  hotOfferUntil?: string; // ISO string for countdown
+  hotOfferUntil?: string | Timestamp; // Allow both for flexibility
 };
 
 export type CartItem = Product & {

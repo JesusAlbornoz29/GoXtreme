@@ -13,12 +13,14 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { cn } from '@/lib/utils';
-import { products } from '@/lib/data';
-import { useUser, useAuth } from '@/firebase';
+import { useUser, useAuth, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { collection } from 'firebase/firestore';
+import type { Product } from '@/lib/types';
+import { Skeleton } from '../ui/skeleton';
 
 const SkateboardingIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -45,26 +47,7 @@ const SkateboardingIcon = (props: React.SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
-const allCategories = [...new Set(products.map((p) => p.category))];
 const mainCategories = ['Skateboards', 'Ropa', 'Accesorios', 'Niños'];
-
-const subCategoriesByCategory = allCategories.reduce(
-    (acc, category) => {
-      acc[category] = [
-        ...new Set(
-          products
-            .filter((p) => p.category === category)
-            .map((p) => p.subCategory)
-        ),
-      ];
-      return acc;
-    },
-    {} as Record<string, string[]>
-  );
-  
-  // Custom grouping
-  subCategoriesByCategory['Ropa'] = [...(subCategoriesByCategory['Ropa'] || []), ...(subCategoriesByCategory['Calzados'] || [])];
-  subCategoriesByCategory['Accesorios'] = [...(subCategoriesByCategory['Accesorios'] || []), ...(subCategoriesByCategory['Protecciones'] || [])];
 
 export function Header() {
   const { cartCount } = useCart();
@@ -73,6 +56,35 @@ export function Header() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   
+  const firestore = useFirestore();
+  const productsQuery = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
+  const { data: products, isLoading: isLoadingProducts } = useCollection<Product>(productsQuery);
+
+  const subCategoriesByCategory = useMemo(() => {
+    if (!products) return {};
+    const allCategories = [...new Set(products.map((p) => p.category))];
+    const subCats = allCategories.reduce(
+        (acc, category) => {
+          acc[category] = [
+            ...new Set(
+              products
+                .filter((p) => p.category === category && p.subCategory)
+                .map((p) => p.subCategory)
+            ),
+          ].sort();
+          return acc;
+        },
+        {} as Record<string, string[]>
+      );
+    
+    // Custom grouping
+    subCats['Ropa'] = [...(subCats['Ropa'] || []), ...(subCats['Calzados'] || [])].sort();
+    subCats['Accesorios'] = [...(subCats['Accesorios'] || []), ...(subCats['Protecciones'] || [])].sort();
+
+    return subCats;
+  }, [products]);
+
+
   const isAdmin = user?.email === 'alfredojesus.albornoz@gmail.com';
 
   const handleSignOut = async () => {
@@ -86,7 +98,7 @@ export function Header() {
 
   const UserMenu = () => {
     if (isUserLoading) {
-      return null;
+        return <Skeleton className="h-8 w-8 rounded-full" />;
     }
 
     if (user) {
@@ -110,7 +122,7 @@ export function Header() {
             <DropdownMenuSeparator />
             {isAdmin && (
               <DropdownMenuItem asChild>
-                <Link href="/admin/orders">Admin</Link>
+                <Link href="/admin">Admin</Link>
               </DropdownMenuItem>
             )}
             <DropdownMenuItem onClick={handleSignOut}>
@@ -158,19 +170,24 @@ export function Header() {
                 <Button
                   variant="ghost"
                   className="text-sm font-medium text-muted-foreground hover:text-accent data-[state=open]:text-accent px-0"
+                  disabled={isLoadingProducts || !subCategoriesByCategory[category] || subCategoriesByCategory[category].length === 0}
                 >
                   {category}
                   <ChevronDown className="h-4 w-4 ml-1" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
-                {subCategoriesByCategory[category]?.map((subCategory) => (
-                  <DropdownMenuItem key={subCategory} asChild>
-                    <Link href={`/search?q=${encodeURIComponent(subCategory)}`}>
-                      {subCategory}
-                    </Link>
-                  </DropdownMenuItem>
-                ))}
+                {isLoadingProducts ? (
+                    <DropdownMenuItem disabled>Cargando...</DropdownMenuItem>
+                ) : (
+                  subCategoriesByCategory[category]?.map((subCategory) => (
+                    <DropdownMenuItem key={subCategory} asChild>
+                      <Link href={`/search?q=${encodeURIComponent(subCategory)}`}>
+                        {subCategory}
+                      </Link>
+                    </DropdownMenuItem>
+                  ))
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           ))}

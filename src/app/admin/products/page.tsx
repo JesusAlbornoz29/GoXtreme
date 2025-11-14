@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo, ChangeEvent } from 'react';
+import { useState, useMemo } from 'react';
 import {
     Table,
     TableBody,
@@ -35,7 +35,7 @@ export default function AdminProductsPage() {
     const [currentProduct, setCurrentProduct] = useState<Partial<Product> | null>(null);
 
     const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(10);
+    const [itemsPerPage] = useState(10);
     
     const [isNewCategory, setIsNewCategory] = useState(false);
     const [newCategoryName, setNewCategoryName] = useState('');
@@ -43,18 +43,20 @@ export default function AdminProductsPage() {
     const [newSubCategoryName, setNewSubCategoryName] = useState('');
 
 
-    const categories = useMemo(() => [...new Set(initialProducts.map(p => p.category))], [initialProducts]);
+    const categories = useMemo(() => [...new Set(initialProducts.map(p => p.category))], []);
+    
     const subCategoriesByCategory = useMemo(() => {
         return initialProducts.reduce((acc, product) => {
+            if (!product.category || !product.subCategory) return acc;
             if (!acc[product.category]) {
                 acc[product.category] = [];
             }
-            if (product.subCategory && !acc[product.category].includes(product.subCategory)) {
+            if (!acc[product.category].includes(product.subCategory)) {
                 acc[product.category].push(product.subCategory);
             }
             return acc;
         }, {} as Record<string, string[]>);
-    }, [initialProducts]);
+    }, []);
 
     const paginatedProducts = useMemo(() => {
         const startIndex = (currentPage - 1) * itemsPerPage;
@@ -88,23 +90,17 @@ export default function AdminProductsPage() {
             } as Product;
             setProducts([newProduct, ...products]);
         }
-        setIsDialogOpen(false);
-        setCurrentProduct(null);
-        setIsNewCategory(false);
-        setNewCategoryName('');
-        setIsNewSubCategory(false);
-        setNewSubCategoryName('');
+        resetDialog();
     }
 
     const resetDialog = () => {
+        setIsDialogOpen(false);
         setCurrentProduct(null);
         setIsNewCategory(false);
         setNewCategoryName('');
         setIsNewSubCategory(false);
         setNewSubCategoryName('');
-        setIsDialogOpen(false);
     }
-
 
     const handleAddNew = () => {
         setCurrentProduct({ name: '', description: '', price: 0, category: '', subCategory: '' , imageId: '' });
@@ -143,6 +139,13 @@ export default function AdminProductsPage() {
             setCurrentProduct(prev => ({...prev, subCategory: value}));
         }
     }
+
+    const currentSubcategories = useMemo(() => {
+        if (currentProduct?.category && !isNewCategory) {
+            return subCategoriesByCategory[currentProduct.category] || [];
+        }
+        return [];
+    }, [currentProduct?.category, isNewCategory, subCategoriesByCategory]);
 
 
     return (
@@ -227,7 +230,7 @@ export default function AdminProductsPage() {
                       </div>
                       <div className="grid grid-cols-4 items-center gap-4">
                           <Label htmlFor="category" className="text-right">Categoría</Label>
-                           <Select value={isNewCategory ? 'nueva-categoria' : currentProduct?.category} onValueChange={handleCategoryChange}>
+                           <Select value={isNewCategory ? 'nueva-categoria' : currentProduct?.category || ''} onValueChange={handleCategoryChange}>
                               <SelectTrigger className="col-span-3">
                                 <SelectValue placeholder="Selecciona una categoría" />
                               </SelectTrigger>
@@ -245,15 +248,19 @@ export default function AdminProductsPage() {
                             <Input id="new-category" value={newCategoryName} onChange={(e) => setNewCategoryName(e.target.value)} className="col-span-3" placeholder="Nombre de la categoría"/>
                         </div>
                       )}
-                      {(currentProduct?.category || isNewCategory) && (
+                      {(currentProduct?.category || newCategoryName) && (
                         <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="subCategory" className="text-right">Subcategoría</Label>
-                            <Select value={isNewSubCategory ? 'nueva-subcategoria' : currentProduct?.subCategory} onValueChange={handleSubCategoryChange} disabled={!currentProduct.category && !isNewCategory}>
+                            <Select 
+                                value={isNewSubCategory ? 'nueva-subcategoria' : currentProduct?.subCategory || ''} 
+                                onValueChange={handleSubCategoryChange} 
+                                disabled={isNewCategory || !currentProduct?.category}
+                            >
                               <SelectTrigger className="col-span-3">
                                 <SelectValue placeholder="Selecciona una subcategoría" />
                               </SelectTrigger>
                               <SelectContent>
-                                {(subCategoriesByCategory[currentProduct.category || ''] || []).map(sub => (
+                                {currentSubcategories.map(sub => (
                                   <SelectItem key={sub} value={sub}>{sub}</SelectItem>
                                 ))}
                                 <SelectItem value="nueva-subcategoria">Crear nueva subcategoría...</SelectItem>

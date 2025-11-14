@@ -14,47 +14,71 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Order } from "@/lib/types";
+import { products } from "@/lib/data";
 
-const mockOrders = [
+const mockOrders: Order[] = [
   {
     id: "ORD001",
-    customer: "John Doe",
-    date: "2023-10-26",
-    total: 124.99,
+    userId: "user-1",
+    customerName: "John Doe",
+    orderDate: "2023-10-26T10:00:00Z",
+    totalAmount: 124.99,
     status: "Enviado",
+    items: [
+        { ...products[0], quantity: 1, videoUrl: products[0].videoUrl || '' },
+        { ...products[3], quantity: 1, videoUrl: products[3].videoUrl || '' },
+    ]
   },
   {
     id: "ORD002",
-    customer: "Jane Smith",
-    date: "2023-10-25",
-    total: 80.00,
+    userId: "user-2",
+    customerName: "Jane Smith",
+    orderDate: "2023-10-25T11:30:00Z",
+    totalAmount: 80.00,
     status: "Procesando",
+    items: [
+        { ...products[6], quantity: 1, videoUrl: products[6].videoUrl || '' },
+    ]
   },
   {
     id: "ORD003",
-    customer: "Mike Johnson",
-    date: "2023-10-25",
-    total: 25.00,
+    userId: "user-3",
+    customerName: "Mike Johnson",
+    orderDate: "2023-10-25T14:00:00Z",
+    totalAmount: 25.00,
     status: "Entregado",
+    items: [
+        { ...products[7], quantity: 1, videoUrl: products[7].videoUrl || '' },
+    ]
   },
   {
     id: "ORD004",
-    customer: "Emily White",
-    date: "2023-10-24",
-    total: 59.99,
+    userId: "user-4",
+    customerName: "Emily White",
+    orderDate: "2023-10-24T09:00:00Z",
+    totalAmount: 59.99,
     status: "Enviado",
+    items: [
+        { ...products[1], quantity: 1, videoUrl: products[1].videoUrl || '' },
+    ]
   },
    {
     id: "ORD005",
-    customer: "Chris Green",
-    date: "2023-10-23",
-    total: 140.00,
+    userId: "user-5",
+    customerName: "Chris Green",
+    orderDate: "2023-10-23T16:45:00Z",
+    totalAmount: 140.00,
     status: "Cancelado",
+    items: [
+        { ...products[5], quantity: 1, videoUrl: products[5].videoUrl || '' },
+        { ...products[4], quantity: 1, videoUrl: products[4].videoUrl || '' },
+    ]
   },
 ]
 
-type Order = typeof mockOrders[0];
-type SortKey = keyof Order;
+
+type SortKey = keyof Omit<Order, 'items' | 'userId'>;
 
 export default function AdminOrdersPage() {
     const [orders, setOrders] = useState<Order[]>(mockOrders);
@@ -88,7 +112,8 @@ export default function AdminOrdersPage() {
         const earnings: Record<string, number> = {};
         orders.forEach(order => {
           if (order.status === 'Entregado' || order.status === 'Enviado') {
-            earnings[order.date] = (earnings[order.date] || 0) + order.total;
+            const date = new Date(order.orderDate).toISOString().split('T')[0];
+            earnings[date] = (earnings[date] || 0) + order.totalAmount;
           }
         });
         return earnings;
@@ -120,7 +145,7 @@ export default function AdminOrdersPage() {
                 <div className="space-y-2">
                 {Object.entries(dailyEarnings).map(([date, total]) => (
                     <div key={date} className="flex justify-between">
-                    <span>{date}</span>
+                    <span>{new Date(date).toLocaleDateString('es-ES')}</span>
                     <span className="font-bold">${total.toFixed(2)}</span>
                     </div>
                 ))}
@@ -138,12 +163,12 @@ export default function AdminOrdersPage() {
                     </Button>
                 </TableHead>
                 <TableHead>
-                    <Button variant="ghost" onClick={() => requestSort('customer')}>
+                    <Button variant="ghost" onClick={() => requestSort('customerName')}>
                         Cliente <ArrowUpDown className="ml-2 h-4 w-4" />
                     </Button>
                 </TableHead>
                 <TableHead>
-                    <Button variant="ghost" onClick={() => requestSort('date')}>
+                    <Button variant="ghost" onClick={() => requestSort('orderDate')}>
                         Fecha <ArrowUpDown className="ml-2 h-4 w-4" />
                     </Button>
                 </TableHead>
@@ -153,7 +178,7 @@ export default function AdminOrdersPage() {
                     </Button>
                 </TableHead>
                 <TableHead className="text-right">
-                    <Button variant="ghost" onClick={() => requestSort('total')}>
+                    <Button variant="ghost" onClick={() => requestSort('totalAmount')}>
                         Total <ArrowUpDown className="ml-2 h-4 w-4" />
                     </Button>
                 </TableHead>
@@ -163,8 +188,8 @@ export default function AdminOrdersPage() {
               {sortedOrders.map((order) => (
                 <TableRow key={order.id}>
                   <TableCell className="font-medium">{order.id}</TableCell>
-                  <TableCell>{order.customer}</TableCell>
-                  <TableCell>{order.date}</TableCell>
+                  <TableCell>{order.customerName}</TableCell>
+                  <TableCell>{new Date(order.orderDate).toLocaleDateString()}</TableCell>
                   <TableCell>
                     <Badge variant={
                         order.status === 'Enviado' ? 'secondary' :
@@ -175,7 +200,7 @@ export default function AdminOrdersPage() {
                       {order.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right">${order.total.toFixed(2)}</TableCell>
+                  <TableCell className="text-right">${order.totalAmount.toFixed(2)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

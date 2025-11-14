@@ -46,7 +46,7 @@ export default function AdminLayout({
   return (
     <SidebarProvider>
       <Sidebar>
-        <SidebarContent>
+        <SidebarContent className="pt-16">
           <SidebarHeader>
              <h2 className="text-xl font-bold">Admin</h2>
           </SidebarHeader>
@@ -70,8 +70,8 @@ export default function AdminLayout({
           </SidebarMenu>
         </SidebarContent>
       </Sidebar>
-      <SidebarInset>
-        <div className="p-4 sm:p-6 lg:p-8 pt-20">
+      <SidebarInset className="pt-16">
+        <div className="p-4 sm:p-6 lg:p-8">
             {children}
         </div>
       </SidebarInset>

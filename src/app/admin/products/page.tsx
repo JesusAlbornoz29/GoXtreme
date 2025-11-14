@@ -37,18 +37,18 @@ export default function AdminProductsPage() {
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage, setItemsPerPage] = useState(10);
 
-    const categories = useMemo(() => [...new Set(initialProducts.map(p => p.category))], [initialProducts]);
+    const categories = useMemo(() => [...new Set(products.map(p => p.category))], [products]);
     const subCategoriesByCategory = useMemo(() => {
-        return initialProducts.reduce((acc, product) => {
+        return products.reduce((acc, product) => {
             if (!acc[product.category]) {
                 acc[product.category] = [];
             }
-            if (!acc[product.category].includes(product.subCategory)) {
+            if (product.subCategory && !acc[product.category].includes(product.subCategory)) {
                 acc[product.category].push(product.subCategory);
             }
             return acc;
         }, {} as Record<string, string[]>);
-    }, [initialProducts]);
+    }, [products]);
 
     const paginatedProducts = useMemo(() => {
         const startIndex = (currentPage - 1) * itemsPerPage;
@@ -65,7 +65,7 @@ export default function AdminProductsPage() {
 
         if (currentProduct.id) {
             // Update existing product
-            setProducts(products.map(p => p.id === currentProduct.id ? currentProduct as Product : p));
+            setProducts(products.map(p => p.id === currentProduct!.id ? currentProduct as Product : p));
         } else {
             // Add new product
             const newProduct: Product = {
@@ -73,7 +73,7 @@ export default function AdminProductsPage() {
                 id: `prod-${Date.now()}`,
                 imageId: currentProduct.imageId || `img-${Date.now()}`
             } as Product;
-            setProducts([...products, newProduct]);
+            setProducts([newProduct, ...products]);
         }
         setIsDialogOpen(false);
         setCurrentProduct(null);

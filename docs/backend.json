@@ -1,0 +1,420 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the GoXtreme application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user.",
+          "format": "uuid"
+        },
+        "googleId": {
+          "type": "string",
+          "description": "The Google ID of the user, used for login.",
+          "format": "uuid"
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The user's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The user's last name."
+        },
+        "isAdmin": {
+          "type": "boolean",
+          "description": "Indicates if the user is an administrator."
+        }
+      },
+      "required": [
+        "id",
+        "googleId",
+        "email",
+        "firstName",
+        "lastName",
+        "isAdmin"
+      ]
+    },
+    "Product": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a skate product in the catalog.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the product.",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the product."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the product."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the product."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the product image.",
+          "format": "uri"
+        },
+        "category": {
+          "type": "string",
+          "description": "The category of the product."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "price",
+        "imageUrl",
+        "category"
+      ]
+    },
+    "ShoppingCart": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ShoppingCart",
+      "type": "object",
+      "description": "Represents the shopping cart for a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the shopping cart.",
+          "format": "uuid"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:1 ShoppingCart)"
+        },
+        "items": {
+          "type": "array",
+          "description": "A list of products and quantities in the cart.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "items"
+      ]
+    },
+    "OrderItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OrderItem",
+      "type": "object",
+      "description": "Represents an item in a shopping cart or order.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order item.",
+          "format": "uuid"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to Product. (Relationship: Product 1:N OrderItem)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The quantity of the product in the order."
+        },
+        "shoppingCartId": {
+          "type": "string",
+          "description": "Reference to ShoppingCart. (Relationship: ShoppingCart 1:N OrderItem)"
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Reference to Order. (Relationship: Order 1:N OrderItem)"
+        }
+      },
+      "required": [
+        "id",
+        "productId",
+        "quantity"
+      ]
+    },
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents an order placed by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order.",
+          "format": "uuid"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Order)"
+        },
+        "orderDate": {
+          "type": "string",
+          "description": "The date when the order was placed.",
+          "format": "date-time"
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "The total amount of the order."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the order (e.g., pending, processing, shipped, completed)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "orderDate",
+        "totalAmount",
+        "status"
+      ]
+    },
+    "Store": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Store",
+      "type": "object",
+      "description": "Represents a physical store location.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the store.",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the store."
+        },
+        "address": {
+          "type": "string",
+          "description": "The street address of the store."
+        },
+        "city": {
+          "type": "string",
+          "description": "The city where the store is located."
+        },
+        "state": {
+          "type": "string",
+          "description": "The state where the store is located."
+        },
+        "zipCode": {
+          "type": "string",
+          "description": "The zip code of the store."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "The latitude coordinate of the store."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "The longitude coordinate of the store."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "address",
+        "city",
+        "state",
+        "zipCode",
+        "latitude",
+        "longitude"
+      ]
+    },
+    "ProductRecommendation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ProductRecommendation",
+      "type": "object",
+      "description": "Represents a product recommendation generated by AI.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the recommendation.",
+          "format": "uuid"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to Product. (Relationship: Product 1:N ProductRecommendation)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N ProductRecommendation)"
+        },
+        "recommendationDate": {
+          "type": "string",
+          "description": "The date when the recommendation was generated.",
+          "format": "date-time"
+        },
+        "reason": {
+          "type": "string",
+          "description": "The reason for the recommendation (e.g., based on viewing history, items in cart)."
+        }
+      },
+      "required": [
+        "id",
+        "productId",
+        "userId",
+        "recommendationDate",
+        "reason"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "user",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user data. Access control is based on the `userId` path parameter. Includes `isAdmin` to denote admin privileges.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Stores product catalog information.  Administrators can create, update and delete product entries.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "The unique ID of the product."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/shoppingCarts/{shoppingCartId}",
+        "definition": {
+          "entityName": "shoppingCart",
+          "schema": {
+            "$ref": "#/backend/entities/ShoppingCart"
+          },
+          "description": "Stores shopping cart data for each user. Access control is based on `userId` path parameter.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user."
+            },
+            {
+              "name": "shoppingCartId",
+              "description": "The unique ID of the shopping cart."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/shoppingCarts/{shoppingCartId}/orderItems/{orderItemId}",
+        "definition": {
+          "entityName": "orderItem",
+          "schema": {
+            "$ref": "#/backend/entities/OrderItem"
+          },
+          "description": "Stores items associated with a specific shopping cart. Access is based on both `userId` and `shoppingCartId` path parameters, ensuring only the cart's owner can access the items.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user."
+            },
+            {
+              "name": "shoppingCartId",
+              "description": "The unique ID of the shopping cart."
+            },
+            {
+              "name": "orderItemId",
+              "description": "The unique ID of the order item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}",
+        "definition": {
+          "entityName": "order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Stores order history for each user. Access control is based on the `userId` path parameter.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user."
+            },
+            {
+              "name": "orderId",
+              "description": "The unique ID of the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/stores/{storeId}",
+        "definition": {
+          "entityName": "store",
+          "schema": {
+            "$ref": "#/backend/entities/Store"
+          },
+          "description": "Stores information about physical store locations.",
+          "params": [
+            {
+              "name": "storeId",
+              "description": "The unique ID of the store."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/productRecommendations/{productRecommendationId}",
+        "definition": {
+          "entityName": "productRecommendation",
+          "schema": {
+            "$ref": "#/backend/entities/ProductRecommendation"
+          },
+          "description": "Stores product recommendations for each user. Access control based on the `userId` path parameter.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user."
+            },
+            {
+              "name": "productRecommendationId",
+              "description": "The unique ID of the product recommendation."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure prioritizes security, scalability, and debuggability, following the principles of Authorization Independence and Structural Segregation. User authentication is handled through Google Sign-In, and user roles are managed within the database (DBAC). This design also supports secure list operations (QAPs). \n\n**Authorization Independence:**\n\n*   User documents are stored directly in `/users/{userId}` which eliminates the need for complex hierarchical authorization.\n*   `isAdmin` is a property of the User document. Admin status can be directly checked in the rules without having to access other documents. \n\n**Structural Segregation:**\n\n*   Products are stored in a single `/products` collection, with no segregation. Administrator permissions will be required to create/update/delete documents in this collection.\n\n**Access Modeling:**\n\n*   User-owned data (shopping carts, orders) is stored under the `/users/{userId}` path, ensuring clear ownership.\n\n**QAPs (Rules are not Filters):**\n\n*   The structure uses explicit path-based ownership for user data, making `list` operations secure. For example, listing orders is restricted to the user owning those orders.\n\n**Admin Role:**\n\n*   Admin status is stored directly in the user document (`isAdmin: true`). This allows simple security rules to gate access to admin-only functions (e.g., managing products, viewing all orders)."
+  }
+}

@@ -62,9 +62,9 @@ export default function Home() {
       <section id="products" className="space-y-16 mt-16">
         {hotOffers.length > 0 && (
           <div>
-            <h2 className="text-3xl font-headline font-bold text-destructive mb-6 flex items-center gap-2">
+            <h2 className="text-3xl font-headline font-bold text-yellow-400 mb-6 flex items-center gap-2">
               <Zap className="h-8 w-8" />
-              Ofertas Hot
+              Ofertas Relámpago
             </h2>
             <HotOfferCarousel products={hotOffers} />
           </div>
@@ -107,3 +107,5 @@ export default function Home() {
     </div>
   );
 }
+
+    

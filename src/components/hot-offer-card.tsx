@@ -38,7 +38,7 @@ export function HotOfferCard({ product }: HotOfferCardProps) {
 
   return (
     <motion.div variants={cardVariants}>
-      <Card className="h-full flex flex-col overflow-hidden group transition-all duration-300 border-destructive/50 hover:border-destructive hover:shadow-2xl hover:shadow-destructive/20">
+      <Card className="h-full flex flex-col overflow-hidden group transition-all duration-300 border-yellow-500/50 hover:border-yellow-400 hover:shadow-2xl hover:shadow-yellow-400/20">
         <CardHeader className="p-0 relative">
           <Link href={`/${product.id}`} className="block overflow-hidden">
             <Image
@@ -58,31 +58,31 @@ export function HotOfferCard({ product }: HotOfferCardProps) {
             </div>
           )}
         </CardHeader>
-        <CardContent className="p-4 flex-grow bg-destructive/5">
+        <CardContent className="p-4 flex-grow bg-yellow-500/5">
           {isLowStock && !isTimedSale && <Badge variant="destructive" className="mb-2">¡ÚLTIMAS UNIDADES!</Badge>}
-          {isTimedSale && <Badge variant="destructive" className="mb-2">¡OFERTA HOT!</Badge>}
+          {isTimedSale && <Badge className="mb-2 bg-yellow-400 text-black">¡OFERTA RELÁMPAGO!</Badge>}
           
           <CardTitle className="font-headline text-2xl mb-2">
-            <Link href={`/${product.id}`} className="hover:text-destructive transition-colors">
+            <Link href={`/${product.id}`} className="hover:text-yellow-400 transition-colors">
               {product.name}
             </Link>
           </CardTitle>
           <p className="text-muted-foreground text-sm line-clamp-2">{product.description}</p>
         </CardContent>
-        <CardFooter className="p-4 flex justify-between items-center bg-destructive/5">
+        <CardFooter className="p-4 flex justify-between items-center bg-yellow-500/5">
           {isTimedSale ? (
               <div className="flex flex-col items-start">
                   <p className="text-sm text-muted-foreground line-through">
                       Antes: ${product.price.toFixed(2)}
                   </p>
-                  <p className="text-2xl font-bold text-destructive">
+                  <p className="text-2xl font-bold text-yellow-400">
                       Ahora: ${displayPrice.toFixed(2)}
                   </p>
               </div>
           ) : (
-              <p className="text-xl font-bold text-destructive">${displayPrice.toFixed(2)}</p>
+              <p className="text-xl font-bold text-yellow-400">${displayPrice.toFixed(2)}</p>
           )}
-          <Button onClick={() => addToCart(product)} variant="destructive">
+          <Button onClick={() => addToCart(product)} className="bg-yellow-400 text-black hover:bg-yellow-500">
             Añadir
           </Button>
         </CardFooter>
@@ -90,3 +90,5 @@ export function HotOfferCard({ product }: HotOfferCardProps) {
     </motion.div>
   );
 }
+
+    

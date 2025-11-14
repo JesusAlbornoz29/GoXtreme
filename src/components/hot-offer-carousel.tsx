@@ -31,8 +31,10 @@ export function HotOfferCarousel({ products }: HotOfferCarouselProps) {
           </CarouselItem>
         ))}
       </CarouselContent>
-      <CarouselPrevious className="flex -left-4 text-destructive border-destructive hover:bg-destructive/10 hover:text-destructive" />
-      <CarouselNext className="flex -right-4 text-destructive border-destructive hover:bg-destructive/10 hover:text-destructive" />
+      <CarouselPrevious className="flex -left-4 text-yellow-400 border-yellow-400 hover:bg-yellow-400/10 hover:text-yellow-300" />
+      <CarouselNext className="flex -right-4 text-yellow-400 border-yellow-400 hover:bg-yellow-400/10 hover:text-yellow-300" />
     </Carousel>
   );
 }
+
+    

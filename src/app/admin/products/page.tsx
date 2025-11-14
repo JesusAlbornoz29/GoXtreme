@@ -99,7 +99,7 @@ export default function AdminProductsPage() {
         }
 
         if (productToSave.hotOfferUntil && (!productToSave.salePrice || productToSave.salePrice <= 0)) {
-            alert('Para activar una Oferta Hot, debes establecer un Precio de Oferta válido.');
+            alert('Para activar una Oferta Relámpago, debes establecer un Precio de Oferta válido.');
             return;
         }
     
@@ -219,7 +219,7 @@ export default function AdminProductsPage() {
               <TableRow>
                 <TableHead>Estado</TableHead>
                 <TableHead>Nombre</TableHead>
-                <TableHead>Oferta Hot</TableHead>
+                <TableHead>Oferta Relámpago</TableHead>
                 <TableHead>Stock</TableHead>
                 <TableHead>Precio</TableHead>
                 <TableHead className="w-[120px]">Acciones</TableHead>
@@ -238,7 +238,7 @@ export default function AdminProductsPage() {
                     <TableCell className="font-medium">{product.name}</TableCell>
                     <TableCell>
                         {isHot ? (
-                            <div className="flex items-center gap-2 text-destructive font-bold">
+                            <div className="flex items-center gap-2 text-yellow-400 font-bold">
                                 <Timer className="h-4 w-4" />
                                 <CountdownTimer expiryTimestamp={product.hotOfferUntil!} />
                             </div>
@@ -254,7 +254,7 @@ export default function AdminProductsPage() {
                     <TableCell>
                         {isHot && product.salePrice ? (
                             <div className="flex items-baseline gap-2">
-                                <span className="text-xl font-bold text-destructive">${product.salePrice.toFixed(2)}</span>
+                                <span className="text-xl font-bold text-yellow-400">${product.salePrice.toFixed(2)}</span>
                                 <s className="text-sm text-muted-foreground">${product.price.toFixed(2)}</s>
                             </div>
                         ) : (
@@ -329,7 +329,7 @@ export default function AdminProductsPage() {
                             <Switch id="status" checked={currentProduct?.status === 'active'} onCheckedChange={(checked) => setCurrentProduct({ ...currentProduct, status: checked ? 'active' : 'paused' })} />
                         </div>
                         <div className="grid grid-cols-4 items-start gap-4">
-                            <Label className="text-right pt-2">Oferta Hot</Label>
+                            <Label className="text-right pt-2">Oferta Relámpago</Label>
                             <div className="col-span-3 space-y-4 rounded-md border p-4 bg-muted/50">
                                 <div className="flex items-center justify-between">
                                     <Label htmlFor="sale-price">Precio de Oferta</Label>
@@ -349,7 +349,7 @@ export default function AdminProductsPage() {
                                             <Button variant="ghost" size="sm" onClick={() => setCurrentProduct({...currentProduct, hotOfferUntil: undefined, salePrice: undefined})}>Cancelar</Button>
                                         </div>
                                     ) : (
-                                        <Button variant="outline" size="sm" onClick={activateHotOffer}><Zap className="mr-2 h-4 w-4" /> Activar Oferta 24hs</Button>
+                                        <Button variant="outline" size="sm" onClick={activateHotOffer}><Zap className="mr-2 h-4 w-4 text-yellow-400" /> Activar Oferta 24hs</Button>
                                     )}
                                 </div>
                             </div>
@@ -441,3 +441,5 @@ export default function AdminProductsPage() {
       </div>
     );
 }
+
+    

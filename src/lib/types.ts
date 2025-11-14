@@ -5,6 +5,7 @@ export type Product = {
   baseCost: number;
   desiredProfit: number;
   price: number;
+  salePrice?: number;
   imageUrls: string[];
   videoUrl?: string;
   category: string;

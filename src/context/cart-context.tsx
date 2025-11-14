@@ -24,21 +24,25 @@ function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case 'ADD_ITEM': {
       const item = action.payload;
-      if (item.stock <= 0) return state; // Do not add if out of stock
+      const isHotSale = item.salePrice && item.hotOfferUntil && new Date(item.hotOfferUntil) > new Date();
+      const price = isHotSale ? item.salePrice! : item.price;
+      
+      if (item.stock <= 0) return state;
       const existingItem = state.cartItems.find((i) => i.id === item.id);
+
       if (existingItem) {
         const newQuantity = existingItem.quantity + 1;
-        if (newQuantity > item.stock) return state; // Do not exceed stock
+        if (newQuantity > item.stock) return state; 
         return {
           ...state,
           cartItems: state.cartItems.map((i) =>
-            i.id === item.id ? { ...i, quantity: newQuantity } : i
+            i.id === item.id ? { ...i, quantity: newQuantity, price } : i
           ),
         };
       }
       return {
         ...state,
-        cartItems: [...state.cartItems, { ...item, quantity: 1, imageUrls: item.imageUrls || [] }],
+        cartItems: [...state.cartItems, { ...item, quantity: 1, price, imageUrls: item.imageUrls || [] }],
       };
     }
     case 'REMOVE_ITEM': {

@@ -22,6 +22,8 @@ export function ProductCard({ product }: ProductCardProps) {
   };
 
   const primaryImageUrl = product.imageUrls?.[0] ?? `https://picsum.photos/seed/${product.id}/600/800`;
+  const isHotSale = product.salePrice && product.hotOfferUntil && new Date(product.hotOfferUntil) > new Date();
+  const displayPrice = isHotSale ? product.salePrice! : product.price;
 
   return (
     <motion.div variants={cardVariants}>
@@ -36,8 +38,11 @@ export function ProductCard({ product }: ProductCardProps) {
               className="w-full h-auto object-cover aspect-[3/4] transition-transform duration-500 ease-in-out group-hover:scale-105"
             />
           </Link>
-          {product.stock > 0 && product.stock <= 5 && (
+          {product.stock > 0 && product.stock <= 5 && !isHotSale && (
              <Badge variant="destructive" className="absolute top-2 right-2 animate-pulse">¡Últimas unidades!</Badge>
+          )}
+           {isHotSale && (
+             <Badge variant="destructive" className="absolute top-2 right-2 animate-pulse">¡OFERTA!</Badge>
           )}
         </CardHeader>
         <CardContent className="p-4 flex-grow">
@@ -49,7 +54,14 @@ export function ProductCard({ product }: ProductCardProps) {
           <p className="text-muted-foreground text-sm line-clamp-2">{product.description}</p>
         </CardContent>
         <CardFooter className="p-4 flex justify-between items-center">
-          <p className="text-xl font-bold text-accent">${product.price.toFixed(2)}</p>
+            {isHotSale ? (
+                <div className="flex items-baseline gap-2">
+                    <span className="text-xl font-bold text-destructive">${displayPrice.toFixed(2)}</span>
+                    <s className="text-sm text-muted-foreground">${product.price.toFixed(2)}</s>
+                </div>
+            ) : (
+                <p className="text-xl font-bold text-accent">${displayPrice.toFixed(2)}</p>
+            )}
           <Button onClick={() => addToCart(product)} variant="outline">
             Añadir al Carrito
           </Button>

@@ -38,8 +38,8 @@ const URUGUAY_VAT = 0.22;
 
 export default function AdminProductsPage() {
     const [products, setProducts] = useState<Product[]>(initialProducts);
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [currentProduct, setCurrentProduct] = useState<Partial<Product> | null>(null);
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
 
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage] = useState(10);
@@ -53,13 +53,13 @@ export default function AdminProductsPage() {
 
 
     useEffect(() => {
-        if (currentProduct) {
+        if (currentProduct && !currentProduct.salePrice) {
             const baseCost = currentProduct.baseCost || 0;
             const desiredProfit = currentProduct.desiredProfit || 0;
             const finalPrice = (baseCost + desiredProfit) * (1 + URUGUAY_VAT);
             setCurrentProduct(p => ({ ...p, price: finalPrice }));
         }
-    }, [currentProduct?.baseCost, currentProduct?.desiredProfit]);
+    }, [currentProduct?.baseCost, currentProduct?.desiredProfit, currentProduct?.salePrice]);
 
     const categories = useMemo(() => [...new Set(initialProducts.map(p => p.category))], []);
     
@@ -95,6 +95,11 @@ export default function AdminProductsPage() {
     
         if (!productToSave.name || !productToSave.category || !productToSave.subCategory || !productToSave.imageUrls || productToSave.imageUrls.length === 0 || productToSave.imageUrls[0] === '') {
             alert('Por favor completa todos los campos requeridos, incluyendo al menos una URL de imagen.');
+            return;
+        }
+
+        if (productToSave.hotOfferUntil && (!productToSave.salePrice || productToSave.salePrice <= 0)) {
+            alert('Para activar una Oferta Hot, debes establecer un Precio de Oferta válido.');
             return;
         }
     
@@ -221,40 +226,52 @@ export default function AdminProductsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginatedProducts.map((product) => (
-                <TableRow key={product.id} className={cn(product.status === 'paused' && 'bg-muted/50')}>
-                  <TableCell>
-                    <Badge variant={product.status === 'active' ? 'secondary' : 'destructive'}>
-                      {product.status === 'active' ? 'Activo' : 'Pausado'}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="font-medium">{product.name}</TableCell>
-                  <TableCell>
-                    {product.hotOfferUntil && new Date(product.hotOfferUntil) > new Date() ? (
-                        <div className="flex items-center gap-2 text-destructive font-bold">
-                            <Timer className="h-4 w-4" />
-                            <CountdownTimer expiryTimestamp={product.hotOfferUntil} />
-                        </div>
-                    ) : (
-                        <span className="text-muted-foreground">-</span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={product.stock > 5 ? 'outline' : 'destructive'}>
-                      {product.stock}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>${product.price.toFixed(2)}</TableCell>
-                  <TableCell className="flex gap-2">
-                    <Button variant="outline" size="icon" onClick={() => handleEdit(product)}>
-                        <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button variant="destructive" size="icon" onClick={() => handleDelete(product.id)}>
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {paginatedProducts.map((product) => {
+                const isHot = product.hotOfferUntil && new Date(product.hotOfferUntil) > new Date();
+                return (
+                    <TableRow key={product.id} className={cn(product.status === 'paused' && 'bg-muted/50')}>
+                    <TableCell>
+                        <Badge variant={product.status === 'active' ? 'secondary' : 'destructive'}>
+                        {product.status === 'active' ? 'Activo' : 'Pausado'}
+                        </Badge>
+                    </TableCell>
+                    <TableCell className="font-medium">{product.name}</TableCell>
+                    <TableCell>
+                        {isHot ? (
+                            <div className="flex items-center gap-2 text-destructive font-bold">
+                                <Timer className="h-4 w-4" />
+                                <CountdownTimer expiryTimestamp={product.hotOfferUntil!} />
+                            </div>
+                        ) : (
+                            <span className="text-muted-foreground">-</span>
+                        )}
+                    </TableCell>
+                    <TableCell>
+                        <Badge variant={product.stock > 5 ? 'outline' : 'destructive'}>
+                        {product.stock}
+                        </Badge>
+                    </TableCell>
+                    <TableCell>
+                        {isHot && product.salePrice ? (
+                            <div className="flex items-baseline gap-2">
+                                <span className="text-xl font-bold text-destructive">${product.salePrice.toFixed(2)}</span>
+                                <s className="text-sm text-muted-foreground">${product.price.toFixed(2)}</s>
+                            </div>
+                        ) : (
+                            <span>${product.price.toFixed(2)}</span>
+                        )}
+                    </TableCell>
+                    <TableCell className="flex gap-2">
+                        <Button variant="outline" size="icon" onClick={() => handleEdit(product)}>
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button variant="destructive" size="icon" onClick={() => handleDelete(product.id)}>
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    </TableCell>
+                    </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </div>
@@ -300,7 +317,7 @@ export default function AdminProductsPage() {
                           <Input id="desiredProfit" type="number" value={currentProduct?.desiredProfit || 0} onChange={(e) => setCurrentProduct({...currentProduct, desiredProfit: parseFloat(e.target.value) || 0})} className="col-span-3" />
                       </div>
                       <div className="grid grid-cols-4 items-center gap-4">
-                          <Label htmlFor="price" className="text-right">Precio Final (IVA incl.)</Label>
+                          <Label htmlFor="price" className="text-right">Precio de Lista</Label>
                           <Input id="price" type="number" value={currentProduct?.price?.toFixed(2) || 0} readOnly className="col-span-3 bg-muted" />
                       </div>
                       <div className="grid grid-cols-4 items-center gap-4">
@@ -311,17 +328,30 @@ export default function AdminProductsPage() {
                             <Label htmlFor="status" className="text-right">Publicado</Label>
                             <Switch id="status" checked={currentProduct?.status === 'active'} onCheckedChange={(checked) => setCurrentProduct({ ...currentProduct, status: checked ? 'active' : 'paused' })} />
                         </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label className="text-right">Oferta Hot</Label>
-                            <div className="col-span-3">
-                                {currentProduct?.hotOfferUntil && new Date(currentProduct.hotOfferUntil) > new Date() ? (
-                                    <div className='flex items-center gap-2 text-sm'>
-                                        <span>Activa hasta: {new Date(currentProduct.hotOfferUntil).toLocaleString()}</span>
-                                        <Button variant="ghost" size="sm" onClick={() => setCurrentProduct({...currentProduct, hotOfferUntil: undefined})}>Cancelar</Button>
-                                    </div>
-                                ) : (
-                                    <Button variant="outline" size="sm" onClick={activateHotOffer}><Zap className="mr-2 h-4 w-4" /> Activar Oferta 24hs</Button>
-                                )}
+                        <div className="grid grid-cols-4 items-start gap-4">
+                            <Label className="text-right pt-2">Oferta Hot</Label>
+                            <div className="col-span-3 space-y-4 rounded-md border p-4 bg-muted/50">
+                                <div className="flex items-center justify-between">
+                                    <Label htmlFor="sale-price">Precio de Oferta</Label>
+                                    <Input 
+                                      id="sale-price" 
+                                      type="number" 
+                                      className="w-32"
+                                      placeholder="Ej: 49.99"
+                                      value={currentProduct?.salePrice || ''}
+                                      onChange={(e) => setCurrentProduct({...currentProduct, salePrice: parseFloat(e.target.value) || undefined})}
+                                    />
+                                </div>
+                                <div className="flex items-center justify-between">
+                                    {currentProduct?.hotOfferUntil && new Date(currentProduct.hotOfferUntil) > new Date() ? (
+                                        <div className='flex items-center gap-2 text-sm'>
+                                            <span>Activa hasta: {new Date(currentProduct.hotOfferUntil).toLocaleString()}</span>
+                                            <Button variant="ghost" size="sm" onClick={() => setCurrentProduct({...currentProduct, hotOfferUntil: undefined, salePrice: undefined})}>Cancelar</Button>
+                                        </div>
+                                    ) : (
+                                        <Button variant="outline" size="sm" onClick={activateHotOffer}><Zap className="mr-2 h-4 w-4" /> Activar Oferta 24hs</Button>
+                                    )}
+                                </div>
                             </div>
                         </div>
                       <div className="grid grid-cols-4 items-center gap-4">

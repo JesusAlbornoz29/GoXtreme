@@ -12,6 +12,16 @@ export type CartItem = Product & {
   quantity: number;
 };
 
+export type Order = {
+  id: string;
+  userId: string;
+  customerName: string;
+  orderDate: string;
+  totalAmount: number;
+  status: 'Procesando' | 'Enviado' | 'Entregado' | 'Cancelado';
+  items: CartItem[];
+};
+
 export type Store = {
   id: string;
   name: string;

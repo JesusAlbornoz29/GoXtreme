@@ -58,7 +58,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8 max-w-4xl">
-      <h1 className="text-4xl font-headline font-bold text-accent mb-8 text-center">Checkout</h1>
+      <h1 className="text-4xl font-headline font-bold text-accent mb-8 text-center">Finalizar Compra</h1>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
         <Card>
           <CardHeader>

@@ -81,7 +81,7 @@ export function Header() {
     return doc(firestore, 'users', user.uid);
   }, [user, firestore]);
   
-  const { data: userData } = useDoc(userDocRef);
+  const { data: userData } = useDoc<{isAdmin: boolean}>(userDocRef);
 
   const handleGoogleSignIn = async () => {
     if (!auth) return;
@@ -107,7 +107,7 @@ export function Header() {
       return null;
     }
 
-    if (user && userData) {
+    if (user) {
       return (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -126,7 +126,7 @@ export function Header() {
               </div>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            {userData.isAdmin && (
+            {userData?.isAdmin && (
               <DropdownMenuItem asChild>
                 <Link href="/admin/orders">Admin</Link>
               </DropdownMenuItem>

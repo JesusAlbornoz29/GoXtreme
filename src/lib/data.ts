@@ -108,6 +108,114 @@ export const products: Product[] = [
     imageId: 'bushings-medium',
     category: 'Skateboards',
     subCategory: 'Bujes'
+  },
+  {
+    id: 'hoodie-001',
+    name: 'GoXtreme Classic Hoodie',
+    description: 'A comfortable and stylish hoodie with the GoXtreme logo.',
+    price: 45.0,
+    imageId: 'hoodie-classic',
+    category: 'Ropa',
+    subCategory: 'Buzos'
+  },
+  {
+    id: 'hat-001',
+    name: 'Skate Life Cap',
+    description: 'A classic snapback cap to complete your look.',
+    price: 22.0,
+    imageId: 'hat-skatelife',
+    category: 'Ropa',
+    subCategory: 'Gorros'
+  },
+  {
+    id: 'pants-001',
+    name: 'Cargo Skate Pants',
+    description: 'Durable and comfortable cargo pants with extra pockets.',
+    price: 55.0,
+    imageId: 'pants-cargo',
+    category: 'Ropa',
+    subCategory: 'Pantalones'
+  },
+  {
+    id: 'shorts-001',
+    name: 'Chino Skate Shorts',
+    description: 'Comfortable and stylish chino shorts for warmer days.',
+    price: 40.0,
+    imageId: 'shorts-chino',
+    category: 'Ropa',
+    subCategory: 'Shorts'
+  },
+  {
+    id: 'socks-001',
+    name: 'Crew Skate Socks',
+    description: 'Cushioned crew socks for extra comfort and support.',
+    price: 12.0,
+    imageId: 'socks-crew',
+    category: 'Ropa',
+    subCategory: 'Medias'
+  },
+  {
+    id: 'shoes-001',
+    name: 'Vulcanized Skate Shoes',
+    description: 'Classic skate shoes with a vulcanized sole for great board feel.',
+    price: 70.0,
+    imageId: 'shoes-vulcanized',
+    category: 'Calzados',
+    subCategory: 'Zapatillas'
+  },
+  {
+    id: 'helmet-001',
+    name: 'Pro-Tec Certified Helmet',
+    description: 'A certified helmet for maximum protection.',
+    price: 50.0,
+    imageId: 'helmet-protec',
+    category: 'Protecciones',
+    subCategory: 'Cascos'
+  },
+  {
+    id: 'pads-elbow-001',
+    name: 'Elbow Pads',
+    description: 'Durable elbow pads for all levels of skaters.',
+    price: 25.0,
+    imageId: 'pads-elbow',
+    category: 'Protecciones',
+    subCategory: 'Coderas'
+  },
+  {
+    id: 'pads-knee-001',
+    name: 'Knee Pads',
+    description: 'High-impact knee pads for park and vert skating.',
+    price: 30.0,
+    imageId: 'pads-knee',
+    category: 'Protecciones',
+    subCategory: 'Rodilleras'
+  },
+  {
+    id: 'pads-kit-001',
+    name: 'Complete Pad Set',
+    description: 'A full set of knee pads, elbow pads, and wrist guards.',
+    price: 60.0,
+    imageId: 'pads-kit',
+    category: 'Protecciones',
+    subCategory: 'Kit Completo'
+  },
+  {
+    id: 'kids-deck-001',
+    name: 'Mini Ripper Deck',
+    description: 'A smaller 7.5" deck perfect for young skaters.',
+    price: 49.99,
+    imageId: 'kids-deck',
+    category: 'Niños',
+    subCategory: 'Skateboards para Niños'
+  },
+  {
+    id: 'kids-helmet-001',
+    name: 'Junior Certified Helmet',
+    description: 'A certified helmet designed for a secure fit for kids.',
+    price: 40.0,
+    imageId: 'kids-helmet',
+    category: 'Niños',
+    subCategory: 'Cascos para Niños'
   }
 ];
 

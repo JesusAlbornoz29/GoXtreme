@@ -36,6 +36,8 @@ export default function Home() {
   const decks = products.filter((p) => p.subCategory === 'Decks');
   const wheels = products.filter((p) => p.subCategory === 'Ruedas');
   const trucks = products.filter((p) => p.subCategory === 'Trucks');
+  const clothing = products.filter((p) => p.category === 'Ropa');
+  const shoes = products.filter((p) => p.category === 'Calzados');
 
   return (
     <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8">
@@ -67,6 +69,20 @@ export default function Home() {
             Trucks
           </h2>
           <ProductCarousel products={trucks} />
+        </div>
+        
+        <div>
+          <h2 className="text-3xl font-headline font-bold text-accent mb-6">
+            Ropa
+          </h2>
+          <ProductCarousel products={clothing} />
+        </div>
+
+        <div>
+          <h2 className="text-3xl font-headline font-bold text-accent mb-6">
+            Calzados
+          </h2>
+          <ProductCarousel products={shoes} />
         </div>
       </section>
     </div>

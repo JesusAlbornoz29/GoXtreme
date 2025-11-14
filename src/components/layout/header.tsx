@@ -15,37 +15,46 @@ import {
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { products } from '@/lib/data';
-import type { Product } from '@/lib/types';
-
 
 const SkateboardingIcon = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...props}
-    >
-      <path d="M6 8a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2" />
-      <path d="M18 8a2 2.003 2.003 0 0 1 2 2v4a2 2.003 2.003 0 0 1-2 2" />
-      <path d="M2.1 9.5h19.8" />
-      <path d="M4 16c-1.5 0-3-1.5-3-3V7" />
-      <path d="M20 16c1.5 0 3-1.5 3-3V7" />
-      <path d="M8 19h8" />
-    </svg>
-  );
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...props}
+  >
+    <path d="m12 16.5-5-3-1-1" />
+    <path d="m12 16.5 5-3 1-1" />
+    <path d="M3 10.4a2 2 0 0 1 2-1.93" />
+    <path d="M19 8.47a2 2 0 0 1 2 1.93" />
+    <path d="m5 8.57 14-3.1" />
+    <path d="M6 13.5v-2.2" />
+    <path d="m18 11.3-3.8-2.6" />
+    <circle cx="7.5" cy="18.5" r="2.5" />
+    <circle cx="16.5" cy="18.5" r="2.5" />
+  </svg>
+);
 
-const categories = [...new Set(products.map(p => p.category))];
-const subCategoriesByCategory = categories.reduce((acc, category) => {
-    acc[category] = [...new Set(products.filter(p => p.category === category).map(p => p.subCategory))];
+const categories = [...new Set(products.map((p) => p.category))];
+const subCategoriesByCategory = categories.reduce(
+  (acc, category) => {
+    acc[category] = [
+      ...new Set(
+        products
+          .filter((p) => p.category === category)
+          .map((p) => p.subCategory)
+      ),
+    ];
     return acc;
-}, {} as Record<string, string[]>);
-
+  },
+  {} as Record<string, string[]>
+);
 
 export function Header() {
   const { cartCount } = useCart();
@@ -63,43 +72,48 @@ export function Header() {
         </Link>
 
         <nav className="hidden md:flex items-center gap-6">
-            <Link
-              href="/"
-              className={cn(
-                'text-sm font-medium transition-colors hover:text-accent',
-                pathname === '/' ? 'text-accent' : 'text-muted-foreground'
-              )}
-            >
-              Home
-            </Link>
+          <Link
+            href="/"
+            className={cn(
+              'text-sm font-medium transition-colors hover:text-accent',
+              pathname === '/' ? 'text-accent' : 'text-muted-foreground'
+            )}
+          >
+            Home
+          </Link>
           {categories.map((category) => (
             <DropdownMenu key={category}>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="text-sm font-medium text-muted-foreground hover:text-accent data-[state=open]:text-accent px-0">
-                        {category}
-                        <ChevronDown className="h-4 w-4 ml-1" />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                    {subCategoriesByCategory[category].map(subCategory => (
-                        <DropdownMenuItem key={subCategory} asChild>
-                             <Link href={`/search?q=${encodeURIComponent(subCategory)}`}>
-                                {subCategory}
-                            </Link>
-                        </DropdownMenuItem>
-                    ))}
-                </DropdownMenuContent>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="text-sm font-medium text-muted-foreground hover:text-accent data-[state=open]:text-accent px-0"
+                >
+                  {category}
+                  <ChevronDown className="h-4 w-4 ml-1" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {subCategoriesByCategory[category].map((subCategory) => (
+                  <DropdownMenuItem key={subCategory} asChild>
+                    <Link href={`/search?q=${encodeURIComponent(subCategory)}`}>
+                      {subCategory}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
             </DropdownMenu>
           ))}
-            <Link
-              href="/store-locator"
-              className={cn(
-                'text-sm font-medium transition-colors hover:text-accent',
-                pathname === '/store-locator' ? 'text-accent' : 'text-muted-foreground'
-              )}
-            >
-              Store Locator
-            </Link>
+          <Link
+            href="/store-locator"
+            className={cn(
+              'text-sm font-medium transition-colors hover:text-accent',
+              pathname === '/store-locator'
+                ? 'text-accent'
+                : 'text-muted-foreground'
+            )}
+          >
+            Store Locator
+          </Link>
         </nav>
 
         <div className="flex items-center gap-4">
@@ -125,55 +139,63 @@ export function Header() {
             <SheetContent side="right" className="w-[300px] sm:w-[400px]">
               <div className="flex flex-col h-full">
                 <div className="flex items-center justify-between p-4 border-b">
-                   <Link href="/" className="flex items-center gap-2" onClick={() => setIsMobileMenuOpen(false)}>
-                      <SkateboardingIcon className="h-8 w-8 text-accent" />
-                      <span className="text-2xl font-bold font-headline tracking-tighter">
-                        GoXtreme
-                      </span>
-                    </Link>
-                    <SheetTrigger asChild>
-                      <Button variant="ghost" size="icon">
-                        <X className="h-6 w-6" />
-                        <span className="sr-only">Close menu</span>
-                      </Button>
-                    </SheetTrigger>
+                  <Link
+                    href="/"
+                    className="flex items-center gap-2"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    <SkateboardingIcon className="h-8 w-8 text-accent" />
+                    <span className="text-2xl font-bold font-headline tracking-tighter">
+                      GoXtreme
+                    </span>
+                  </Link>
+                  <SheetTrigger asChild>
+                    <Button variant="ghost" size="icon">
+                      <X className="h-6 w-6" />
+                      <span className="sr-only">Close menu</span>
+                    </Button>
+                  </SheetTrigger>
                 </div>
-                <nav className="flex flex-col gap-4 p-4 mt-4">
-                    <Link
-                      href="/"
-                      className={cn(
-                        'text-lg font-medium transition-colors hover:text-accent',
-                        pathname === '/' ? 'text-accent' : 'text-foreground'
-                      )}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      Home
-                    </Link>
-                  {categories.map(category => (
+                <nav className="flex flex-col gap-4 p-4 mt-4 overflow-y-auto">
+                  <Link
+                    href="/"
+                    className={cn(
+                      'text-lg font-medium transition-colors hover:text-accent',
+                      pathname === '/' ? 'text-accent' : 'text-foreground'
+                    )}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    Home
+                  </Link>
+                  {categories.map((category) => (
                     <div key={category}>
-                        <h3 className="font-bold text-muted-foreground mb-2">{category}</h3>
-                        {subCategoriesByCategory[category].map(subCategory => (
-                             <Link
-                                key={subCategory}
-                                href={`/search?q=${encodeURIComponent(subCategory)}`}
-                                className="block text-lg font-medium transition-colors hover:text-accent text-foreground py-1"
-                                onClick={() => setIsMobileMenuOpen(false)}
-                                >
-                                {subCategory}
-                            </Link>
-                        ))}
+                      <h3 className="font-bold text-muted-foreground mb-2 mt-4">
+                        {category}
+                      </h3>
+                      {subCategoriesByCategory[category].map((subCategory) => (
+                        <Link
+                          key={subCategory}
+                          href={`/search?q=${encodeURIComponent(subCategory)}`}
+                          className="block text-lg font-medium transition-colors hover:text-accent text-foreground py-1"
+                          onClick={() => setIsMobileMenuOpen(false)}
+                        >
+                          {subCategory}
+                        </Link>
+                      ))}
                     </div>
                   ))}
-                   <Link
-                      href="/store-locator"
-                      className={cn(
-                        'text-lg font-medium transition-colors hover:text-accent pt-4 border-t mt-4',
-                        pathname === '/store-locator' ? 'text-accent' : 'text-foreground'
-                      )}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      Store Locator
-                    </Link>
+                  <Link
+                    href="/store-locator"
+                    className={cn(
+                      'text-lg font-medium transition-colors hover:text-accent pt-4 border-t mt-4',
+                      pathname === '/store-locator'
+                        ? 'text-accent'
+                        : 'text-foreground'
+                    )}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    Store Locator
+                  </Link>
                 </nav>
               </div>
             </SheetContent>

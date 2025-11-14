@@ -89,6 +89,78 @@
       "description": "Skateboard bushings of medium hardness.",
       "imageUrl": "https://images.unsplash.com/photo-1598545344458-9051d118856d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxza2F0ZWJvYXJkJTIwYnVzaGluZ3N8ZW58MHx8fHwxNzYzMTU1NTEzfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "skateboard bushings"
+    },
+    {
+      "id": "hoodie-classic",
+      "description": "A person wearing a black hoodie with a skate logo.",
+      "imageUrl": "https://images.unsplash.com/photo-1589978432146-4eaa79f5ea31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2F0ZSUyMGhvb2RpZXxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skate hoodie"
+    },
+    {
+      "id": "hat-skatelife",
+      "description": "A black snapback cap with 'Skate Life' embroidered on it.",
+      "imageUrl": "https://images.unsplash.com/photo-1683115765456-6f087826bd26?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxza2F0ZSUyMGNhcHxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skate cap"
+    },
+    {
+      "id": "pants-cargo",
+      "description": "A person wearing loose-fit cargo pants.",
+      "imageUrl": "https://images.unsplash.com/photo-1602517904087-9f801e5a648d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxza2F0ZSUyMHBhbnRzfGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skate pants"
+    },
+    {
+      "id": "shorts-chino",
+      "description": "A person wearing khaki chino shorts.",
+      "imageUrl": "https://images.unsplash.com/photo-1644785968593-f7a279c51a26?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxza2F0ZSUyMHNob3J0c3xlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skate shorts"
+    },
+    {
+      "id": "socks-crew",
+      "description": "A pair of white crew socks with black stripes.",
+      "imageUrl": "https://images.unsplash.com/photo-1565058534214-93bee6c0c7b1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxza2F0ZSUyMHNvY2tzfGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skate socks"
+    },
+    {
+      "id": "shoes-vulcanized",
+      "description": "A pair of black and white vulcanized skate shoes.",
+      "imageUrl": "https://images.unsplash.com/photo-1585665843505-87326133a7a9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxza2F0ZSUyMHNob2VzfGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skate shoes"
+    },
+    {
+      "id": "helmet-protec",
+      "description": "A matte black certified skate helmet.",
+      "imageUrl": "https://images.unsplash.com/photo-1647269600917-6e505fdc6bd0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2F0ZSUyMGhlbG1ldHxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skate helmet"
+    },
+    {
+      "id": "pads-elbow",
+      "description": "A pair of black elbow pads.",
+      "imageUrl": "https://images.unsplash.com/photo-1652354989460-ecccd5644412?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxlbGJvdyUyMHBhZHN8ZW58MHx8fHwxNzYzMTU2MzU4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "elbow pads"
+    },
+    {
+      "id": "pads-knee",
+      "description": "A pair of heavy-duty black knee pads.",
+      "imageUrl": "https://images.unsplash.com/photo-1561541262-9906ede3d338?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxrbmVlJTIwcGFkc3xlbnwwfHx8fDE3NjMwNTA5NzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "knee pads"
+    },
+    {
+      "id": "pads-kit",
+      "description": "A complete set of protective pads: knee, elbow, and wrist guards.",
+      "imageUrl": "https://images.unsplash.com/photo-1746711781927-ad8f77b43939?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwcm90ZWN0aXZlJTIwZ2VhcnxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "protective gear"
+    },
+    {
+      "id": "kids-deck",
+      "description": "A colorful skateboard deck with cartoon graphics for kids.",
+      "imageUrl": "https://images.unsplash.com/photo-1675163918119-fd3e38feaea2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxraWRzJTIwc2thdGVib2FyZHxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "kids skateboard"
+    },
+    {
+      "id": "kids-helmet",
+      "description": "A brightly colored helmet with fun stickers for kids.",
+      "imageUrl": "https://images.unsplash.com/photo-1606301267109-4c3fa7d41615?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxraWRzJTIwaGVsbWV0fGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "kids helmet"
     }
   ]
 }

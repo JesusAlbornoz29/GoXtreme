@@ -1,3 +1,58 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "deck-nebula",
+      "description": "A skateboard deck with a vibrant cosmic nebula graphic.",
+      "imageUrl": "https://images.unsplash.com/photo-1761069234574-202d63c52ef2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxza2F0ZWJvYXJkJTIwc3BhY2V8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skateboard space"
+    },
+    {
+      "id": "deck-street",
+      "description": "A skateboard deck with gritty, urban-style graffiti art.",
+      "imageUrl": "https://images.unsplash.com/photo-1727501201006-39e28cfc16fb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2F0ZWJvYXJkJTIwZ3JhZmZpdGl8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skateboard graffiti"
+    },
+    {
+      "id": "deck-cruiser",
+      "description": "A longboard cruiser deck made of light-colored bamboo wood.",
+      "imageUrl": "https://images.unsplash.com/photo-1615225502559-842cbc296205?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxsb25nYm9hcmQlMjB3b29kfGVufDB8fHx8MTc2MzE1NTE2MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "longboard wood"
+    },
+    {
+      "id": "wheels-vortex",
+      "description": "A set of four skateboard wheels with a blue and white swirl pattern.",
+      "imageUrl": "https://images.unsplash.com/photo-1761772913892-16e3a7f67ed6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxza2F0ZWJvYXJkJTIwd2hlZWxzfGVufDB8fHx8MTc2MzE1NTE2MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skateboard wheels"
+    },
+    {
+      "id": "wheels-cruiser",
+      "description": "A set of four large, soft, translucent gummy-style cruiser wheels.",
+      "imageUrl": "https://images.unsplash.com/photo-1588192821314-9564419477c4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxsb25nYm9hcmQlMjB3aGVlbHN8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "longboard wheels"
+    },
+    {
+      "id": "trucks-titanium",
+      "description": "A pair of sleek, metallic titanium skateboard trucks.",
+      "imageUrl": "https://images.unsplash.com/photo-1579100572316-67a895fb8fec?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxza2F0ZWJvYXJkJTIwdHJ1Y2t8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skateboard truck"
+    },
+    {
+      "id": "trucks-standard",
+      "description": "A pair of standard, durable silver skateboard trucks.",
+      "imageUrl": "https://images.unsplash.com/photo-1557266454-9be2926ea971?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxza2F0ZWJvYXJkJTIwcGFydHN8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skateboard parts"
+    },
+    {
+      "id": "bearings-speed",
+      "description": "A set of high-performance skateboard bearings in their case.",
+      "imageUrl": "https://images.unsplash.com/photo-1683308743837-e6ba8cdeb60a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxiZWFyaW5ncyUyMG1ldGFsfGVufDB8fHx8MTc2MzE1NTE2MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "bearings metal"
+    },
+    {
+      "id": "hero-image",
+      "description": "A skateboarder in mid-air performing a trick at a skatepark at sunset.",
+      "imageUrl": "https://images.unsplash.com/photo-1562579529-da9e96b7c433?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxza2F0ZWJvYXJkJTIwc3Vuc2V0fGVufDB8fHx8MTc2MzE1NTE2MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skateboard sunset"
+    }
+  ]
 }

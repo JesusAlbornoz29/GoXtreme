@@ -36,10 +36,16 @@ export default function AdminProductsPage() {
 
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage, setItemsPerPage] = useState(10);
+    
+    const [isNewCategory, setIsNewCategory] = useState(false);
+    const [newCategoryName, setNewCategoryName] = useState('');
+    const [isNewSubCategory, setIsNewSubCategory] = useState(false);
+    const [newSubCategoryName, setNewSubCategoryName] = useState('');
 
-    const categories = useMemo(() => [...new Set(products.map(p => p.category))], [products]);
+
+    const categories = useMemo(() => [...new Set(initialProducts.map(p => p.category))], [initialProducts]);
     const subCategoriesByCategory = useMemo(() => {
-        return products.reduce((acc, product) => {
+        return initialProducts.reduce((acc, product) => {
             if (!acc[product.category]) {
                 acc[product.category] = [];
             }
@@ -48,7 +54,7 @@ export default function AdminProductsPage() {
             }
             return acc;
         }, {} as Record<string, string[]>);
-    }, [products]);
+    }, [initialProducts]);
 
     const paginatedProducts = useMemo(() => {
         const startIndex = (currentPage - 1) * itemsPerPage;
@@ -58,26 +64,47 @@ export default function AdminProductsPage() {
     const totalPages = Math.ceil(products.length / itemsPerPage);
 
     const handleSave = () => {
-        if (!currentProduct || !currentProduct.name || !currentProduct.category || !currentProduct.subCategory) {
+        let productToSave = { ...currentProduct };
+
+        if (isNewCategory && newCategoryName) {
+            productToSave.category = newCategoryName;
+        }
+        if (isNewSubCategory && newSubCategoryName) {
+            productToSave.subCategory = newSubCategoryName;
+        }
+
+        if (!productToSave.name || !productToSave.category || !productToSave.subCategory) {
             alert('Por favor completa todos los campos requeridos.');
             return;
-        };
+        }
 
-        if (currentProduct.id) {
-            // Update existing product
-            setProducts(products.map(p => p.id === currentProduct!.id ? currentProduct as Product : p));
+        if (productToSave.id) {
+            setProducts(products.map(p => p.id === productToSave!.id ? productToSave as Product : p));
         } else {
-            // Add new product
             const newProduct: Product = {
-                ...currentProduct,
+                ...productToSave,
                 id: `prod-${Date.now()}`,
-                imageId: currentProduct.imageId || `img-${Date.now()}`
+                imageId: productToSave.imageId || `img-${Date.now()}`
             } as Product;
             setProducts([newProduct, ...products]);
         }
         setIsDialogOpen(false);
         setCurrentProduct(null);
+        setIsNewCategory(false);
+        setNewCategoryName('');
+        setIsNewSubCategory(false);
+        setNewSubCategoryName('');
     }
+
+    const resetDialog = () => {
+        setCurrentProduct(null);
+        setIsNewCategory(false);
+        setNewCategoryName('');
+        setIsNewSubCategory(false);
+        setNewSubCategoryName('');
+        setIsDialogOpen(false);
+    }
+
 
     const handleAddNew = () => {
         setCurrentProduct({ name: '', description: '', price: 0, category: '', subCategory: '' , imageId: '' });
@@ -97,22 +124,22 @@ export default function AdminProductsPage() {
     
     const handleCategoryChange = (value: string) => {
         if (value === 'nueva-categoria') {
-          const newCategory = prompt('Introduce el nombre de la nueva categoría:');
-          if (newCategory) {
-            setCurrentProduct(prev => ({...prev, category: newCategory, subCategory: ''}));
-          }
+            setIsNewCategory(true);
+            setCurrentProduct(prev => ({...prev, category: '', subCategory: ''}));
         } else {
-          setCurrentProduct(prev => ({...prev, category: value, subCategory: ''}));
+            setIsNewCategory(false);
+            setNewCategoryName('');
+            setCurrentProduct(prev => ({...prev, category: value, subCategory: ''}));
         }
     }
     
     const handleSubCategoryChange = (value: string) => {
         if (value === 'nueva-subcategoria') {
-            const newSubCategory = prompt('Introduce el nombre de la nueva subcategoría:');
-            if (newSubCategory) {
-                setCurrentProduct(prev => ({...prev, subCategory: newSubCategory}));
-            }
+           setIsNewSubCategory(true);
+           setCurrentProduct(prev => ({...prev, subCategory: ''}));
         } else {
+            setIsNewSubCategory(false);
+            setNewSubCategoryName('');
             setCurrentProduct(prev => ({...prev, subCategory: value}));
         }
     }
@@ -176,7 +203,7 @@ export default function AdminProductsPage() {
             </div>
         </div>
         
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <Dialog open={isDialogOpen} onOpenChange={(isOpen) => !isOpen && resetDialog()}>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                   <DialogTitle>{currentProduct?.id ? 'Editar Producto' : 'Añadir Nuevo Producto'}</DialogTitle>
@@ -200,7 +227,7 @@ export default function AdminProductsPage() {
                       </div>
                       <div className="grid grid-cols-4 items-center gap-4">
                           <Label htmlFor="category" className="text-right">Categoría</Label>
-                           <Select value={currentProduct?.category} onValueChange={handleCategoryChange}>
+                           <Select value={isNewCategory ? 'nueva-categoria' : currentProduct?.category} onValueChange={handleCategoryChange}>
                               <SelectTrigger className="col-span-3">
                                 <SelectValue placeholder="Selecciona una categoría" />
                               </SelectTrigger>
@@ -212,20 +239,32 @@ export default function AdminProductsPage() {
                               </SelectContent>
                             </Select>
                       </div>
-                      {currentProduct?.category && (
+                      {isNewCategory && (
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="new-category" className="text-right">Nueva Categoría</Label>
+                            <Input id="new-category" value={newCategoryName} onChange={(e) => setNewCategoryName(e.target.value)} className="col-span-3" placeholder="Nombre de la categoría"/>
+                        </div>
+                      )}
+                      {(currentProduct?.category || isNewCategory) && (
                         <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="subCategory" className="text-right">Subcategoría</Label>
-                            <Select value={currentProduct?.subCategory} onValueChange={handleSubCategoryChange}>
+                            <Select value={isNewSubCategory ? 'nueva-subcategoria' : currentProduct?.subCategory} onValueChange={handleSubCategoryChange} disabled={!currentProduct.category && !isNewCategory}>
                               <SelectTrigger className="col-span-3">
                                 <SelectValue placeholder="Selecciona una subcategoría" />
                               </SelectTrigger>
                               <SelectContent>
-                                {(subCategoriesByCategory[currentProduct.category] || []).map(sub => (
+                                {(subCategoriesByCategory[currentProduct.category || ''] || []).map(sub => (
                                   <SelectItem key={sub} value={sub}>{sub}</SelectItem>
                                 ))}
                                 <SelectItem value="nueva-subcategoria">Crear nueva subcategoría...</SelectItem>
                               </SelectContent>
                             </Select>
+                        </div>
+                      )}
+                      {isNewSubCategory && (
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="new-subcategory" className="text-right">Nueva Subcategoría</Label>
+                            <Input id="new-subcategory" value={newSubCategoryName} onChange={(e) => setNewSubCategoryName(e.target.value)} className="col-span-3" placeholder="Nombre de la subcategoría"/>
                         </div>
                       )}
                       <div className="grid grid-cols-4 items-center gap-4">
@@ -236,7 +275,7 @@ export default function AdminProductsPage() {
                 </ScrollArea>
                 <DialogFooter>
                     <DialogClose asChild>
-                        <Button variant="outline">Cancelar</Button>
+                        <Button variant="outline" onClick={resetDialog}>Cancelar</Button>
                     </DialogClose>
                     <Button onClick={handleSave}>Guardar Cambios</Button>
                 </DialogFooter>

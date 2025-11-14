@@ -22,13 +22,11 @@ export default function AdminLayout({
   const isAdmin = user?.email === 'alfredojesus.albornoz@gmail.com';
 
   useEffect(() => {
-    // Si la autenticación ha terminado y el usuario no es admin, redirigir.
     if (!isUserLoading && !isAdmin) {
       router.replace('/');
     }
   }, [user, isUserLoading, isAdmin, router]);
 
-  // Mientras se verifica el usuario, muestra un esqueleto de carga.
   if (isUserLoading || !isAdmin) {
     return (
       <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8 mt-16">
@@ -42,39 +40,40 @@ export default function AdminLayout({
     );
   }
 
-  // Si es admin, muestra el contenido de la página de admin.
   return (
     <SidebarProvider>
-      <Sidebar>
-        <SidebarContent className="pt-16">
-          <SidebarHeader>
-             <h2 className="text-xl font-bold">Admin</h2>
-          </SidebarHeader>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/orders')}>
-                <Link href="/admin/orders">
-                  <ShoppingCart />
-                  <span>Órdenes</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/products')}>
-                <Link href="/admin/products">
-                  <Package />
-                  <span>Productos</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarContent>
-      </Sidebar>
-      <SidebarInset className="pt-16">
-        <div className="p-4 sm:p-6 lg:p-8">
-            {children}
-        </div>
-      </SidebarInset>
+      <div className="pt-16">
+        <Sidebar>
+          <SidebarContent>
+            <SidebarHeader>
+               <h2 className="text-xl font-bold">Admin</h2>
+            </SidebarHeader>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/orders')}>
+                  <Link href="/admin/orders">
+                    <ShoppingCart />
+                    <span>Órdenes</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/products')}>
+                  <Link href="/admin/products">
+                    <Package />
+                    <span>Productos</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarContent>
+        </Sidebar>
+        <SidebarInset>
+          <div className="p-4 sm:p-6 lg:p-8">
+              {children}
+          </div>
+        </SidebarInset>
+      </div>
     </SidebarProvider>
   );
 }

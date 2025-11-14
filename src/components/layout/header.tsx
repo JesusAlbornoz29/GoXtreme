@@ -81,7 +81,7 @@ export function Header() {
     return doc(firestore, 'users', user.uid);
   }, [user, firestore]);
   
-  const { data: userData } = useDoc<{isAdmin: boolean}>(userDocRef);
+  const { data: userData } = useDoc<{isAdmin?: boolean}>(userDocRef);
 
   const handleGoogleSignIn = async () => {
     if (!auth) return;

@@ -11,7 +11,7 @@ import {
     TableRow,
   } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { products as initialProducts } from '@/lib/data';
+import { products as initialProducts, updateProduct } from '@/lib/data';
 import type { Product } from '@/lib/types';
 import { PlusCircle, Edit, Trash2, ChevronLeft, ChevronRight, CheckCircle, XCircle } from 'lucide-react';
 import {
@@ -31,6 +31,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { useRouter } from 'next/navigation';
 
 const URUGUAY_VAT = 0.22;
 
@@ -46,6 +47,8 @@ export default function AdminProductsPage() {
     const [newCategoryName, setNewCategoryName] = useState('');
     const [isNewSubCategory, setIsNewSubCategory] = useState(false);
     const [newSubCategoryName, setNewSubCategoryName] = useState('');
+
+    const router = useRouter();
 
 
     useEffect(() => {
@@ -95,18 +98,25 @@ export default function AdminProductsPage() {
         }
     
         if (productToSave.id) {
-            setProducts(products.map(p => p.id === productToSave!.id ? productToSave as Product : p));
+            const updatedProduct = updateProduct(productToSave.id, productToSave as Product);
+            if (updatedProduct) {
+                setProducts(products.map(p => p.id === productToSave!.id ? updatedProduct : p));
+            }
         } else {
-            const newProduct: Product = {
+            const newProductData: Omit<Product, 'id'> = {
                 ...productToSave,
-                id: `prod-${Date.now()}`,
                 imageUrls: productToSave.imageUrls || [],
                 status: productToSave.status || 'active',
                 stock: productToSave.stock || 0,
-            } as Product;
+            } as Omit<Product, 'id'>;
+
+            const newId = `prod-${Date.now()}`;
+            const newProduct: Product = { id: newId, ...newProductData };
+            updateProduct(newId, newProduct);
             setProducts([newProduct, ...products]);
         }
         resetDialog();
+        router.refresh();
     }
 
     const resetDialog = () => {

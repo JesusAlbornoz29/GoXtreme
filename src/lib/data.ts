@@ -361,3 +361,16 @@ export const stores: Store[] = [
       }
     });
   }
+
+  export function updateProduct(id: string, updatedData: Product): Product | null {
+    const productIndex = products.findIndex(p => p.id === id);
+    if (productIndex !== -1) {
+      products[productIndex] = { ...products[productIndex], ...updatedData };
+      return products[productIndex];
+    } else if (id) {
+        // This is a new product
+        products.unshift(updatedData);
+        return updatedData;
+    }
+    return null;
+  }

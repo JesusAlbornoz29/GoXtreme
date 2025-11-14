@@ -57,13 +57,13 @@
     {
       "id": "hero-image-2",
       "description": "Close up of a person assembling a skateboard.",
-      "imageUrl": "https://images.unsplash.com/photo-1568652342353-6ebd3993b484?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxza2F0ZWJvYXJkJTIwbWFpbnRlbmFuY2V8ZW58MHx8fHwxNzYzMTU1ODU4fDA&ixlib=rb-4.0.3&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1549298242-04329a284617?q=80&w=2070&auto=format&fit=crop",
       "imageHint": "skateboard maintenance"
     },
     {
       "id": "hero-image-3",
       "description": "A collection of colorful skateboard wheels on display.",
-      "imageUrl": "https://images.unsplash.com/photo-1621253018260-939022421371?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxza2F0ZWJvYXJkJTIwd2hlZWxzfGVufDB8fHx8MTc2MzE1NTg1OHww&ixlib=rb-4.0.3&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1520046882643-b929e7195206?q=80&w=1974&auto=format&fit=crop",
       "imageHint": "skateboard wheels"
     },
     {

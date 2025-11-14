@@ -74,6 +74,7 @@ export function Header() {
   const auth = useAuth();
 
   const handleGoogleSignIn = async () => {
+    if (!auth) return;
     const provider = new GoogleAuthProvider();
     try {
       await signInWithPopup(auth, provider);
@@ -83,6 +84,7 @@ export function Header() {
   };
 
   const handleSignOut = async () => {
+    if (!auth) return;
     try {
       await signOut(auth);
     } catch (error) {
@@ -127,9 +129,11 @@ export function Header() {
     }
 
     return (
-      <Button onClick={handleGoogleSignIn} variant="outline">
-        <UserIcon className="mr-2 h-4 w-4" />
-        Login
+      <Button asChild variant="outline">
+        <Link href="/login">
+            <UserIcon className="mr-2 h-4 w-4" />
+            Login
+        </Link>
       </Button>
     );
   };

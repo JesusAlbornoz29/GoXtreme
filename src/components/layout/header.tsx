@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ShoppingCart, Menu, X, Skateboarding } from 'lucide-react';
+import { ShoppingCart, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/hooks/use-cart';
 import { usePathname } from 'next/navigation';
@@ -14,6 +14,29 @@ const navLinks = [
   { href: '/store-locator', label: 'Store Locator' },
 ];
 
+const SkateboardingIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...props}
+  >
+    <path d="M6 8a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2" />
+    <path d="M18 8a2 2.003 2.003 0 0 1 2 2v4a2 2.003 2.003 0 0 1-2 2" />
+    <path d="M2.1 9.5h19.8" />
+    <path d="M4 16c-1.5 0-3-1.5-3-3V7" />
+    <path d="M20 16c1.5 0 3-1.5 3-3V7" />
+    <path d="M8 19h8" />
+  </svg>
+);
+
+
 export function Header() {
   const { cartCount } = useCart();
   const pathname = usePathname();
@@ -23,7 +46,7 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
-          <Skateboarding className="h-8 w-8 text-accent" />
+          <SkateboardingIcon className="h-8 w-8 text-accent" />
           <span className="text-2xl font-bold font-headline tracking-tighter">
             GoXtreme
           </span>
@@ -68,7 +91,7 @@ export function Header() {
               <div className="flex flex-col h-full">
                 <div className="flex items-center justify-between p-4 border-b">
                    <Link href="/" className="flex items-center gap-2" onClick={() => setIsMobileMenuOpen(false)}>
-                      <Skateboarding className="h-8 w-8 text-accent" />
+                      <SkateboardingIcon className="h-8 w-8 text-accent" />
                       <span className="text-2xl font-bold font-headline tracking-tighter">
                         GoXtreme
                       </span>

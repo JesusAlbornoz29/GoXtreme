@@ -5,6 +5,7 @@ export type Product = {
   price: number;
   imageId: string;
   category: string;
+  subCategory: string;
 };
 
 export type CartItem = Product & {

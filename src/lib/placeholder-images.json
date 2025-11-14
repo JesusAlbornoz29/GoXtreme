@@ -53,6 +53,30 @@
       "description": "A skateboarder in mid-air performing a trick at a skatepark at sunset.",
       "imageUrl": "https://images.unsplash.com/photo-1562579529-da9e96b7c433?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxza2F0ZWJvYXJkJTIwc3Vuc2V0fGVufDB8fHx8MTc2MzE1NTE2MHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "skateboard sunset"
+    },
+    {
+      "id": "griptape-clear",
+      "description": "Clear griptape on a skateboard.",
+      "imageUrl": "https://images.unsplash.com/photo-1632757254102-da9db045b98a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxncmlwdGFwZSUyMHNrYXRlYm9hcmR8ZW58MHx8fHwxNzYzMTU1NTEzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "griptape skateboard"
+    },
+    {
+      "id": "hardware-kit",
+      "description": "Skateboard hardware kit with bolts and nuts.",
+      "imageUrl": "https://images.unsplash.com/photo-1638502230589-a20908215540?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxza2F0ZWJvYXJkJTIwaGFyZHdhcmV8ZW58MHx8fHwxNzYzMTU1NTEzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skateboard hardware"
+    },
+    {
+      "id": "skate-tool",
+      "description": "An all-in-one skateboard tool.",
+      "imageUrl": "https://images.unsplash.com/photo-1666602707815-dad6d842f03b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2F0ZWJvYXJkJTIwdG9vbHxlbnwwfHx8fDE3NjMxNTU1MTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skateboard tool"
+    },
+    {
+      "id": "bushings-medium",
+      "description": "Skateboard bushings of medium hardness.",
+      "imageUrl": "https://images.unsplash.com/photo-1598545344458-9051d118856d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxza2F0ZWJvYXJkJTIwYnVzaGluZ3N8ZW58MHx8fHwxNzYzMTU1NTEzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "skateboard bushings"
     }
   ]
 }

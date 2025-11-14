@@ -1,40 +1,50 @@
 'use client';
 
 import Link from 'next/link';
-import { ShoppingCart, Menu, X } from 'lucide-react';
+import { ShoppingCart, Menu, X, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/hooks/use-cart';
 import { usePathname } from 'next/navigation';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { products } from '@/lib/data';
+import type { Product } from '@/lib/types';
 
-const navLinks = [
-  { href: '/', label: 'Home' },
-  { href: '/store-locator', label: 'Store Locator' },
-];
 
 const SkateboardingIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    {...props}
-  >
-    <path d="M6 8a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2" />
-    <path d="M18 8a2 2.003 2.003 0 0 1 2 2v4a2 2.003 2.003 0 0 1-2 2" />
-    <path d="M2.1 9.5h19.8" />
-    <path d="M4 16c-1.5 0-3-1.5-3-3V7" />
-    <path d="M20 16c1.5 0 3-1.5 3-3V7" />
-    <path d="M8 19h8" />
-  </svg>
-);
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M6 8a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2" />
+      <path d="M18 8a2 2.003 2.003 0 0 1 2 2v4a2 2.003 2.003 0 0 1-2 2" />
+      <path d="M2.1 9.5h19.8" />
+      <path d="M4 16c-1.5 0-3-1.5-3-3V7" />
+      <path d="M20 16c1.5 0 3-1.5 3-3V7" />
+      <path d="M8 19h8" />
+    </svg>
+  );
+
+const categories = [...new Set(products.map(p => p.category))];
+const subCategoriesByCategory = categories.reduce((acc, category) => {
+    acc[category] = [...new Set(products.filter(p => p.category === category).map(p => p.subCategory))];
+    return acc;
+}, {} as Record<string, string[]>);
 
 
 export function Header() {
@@ -52,19 +62,44 @@ export function Header() {
           </span>
         </Link>
 
-        <nav className="hidden md:flex gap-6">
-          {navLinks.map((link) => (
+        <nav className="hidden md:flex items-center gap-6">
             <Link
-              key={link.href}
-              href={link.href}
+              href="/"
               className={cn(
                 'text-sm font-medium transition-colors hover:text-accent',
-                pathname === link.href ? 'text-accent' : 'text-muted-foreground'
+                pathname === '/' ? 'text-accent' : 'text-muted-foreground'
               )}
             >
-              {link.label}
+              Home
             </Link>
+          {categories.map((category) => (
+            <DropdownMenu key={category}>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="text-sm font-medium text-muted-foreground hover:text-accent data-[state=open]:text-accent px-0">
+                        {category}
+                        <ChevronDown className="h-4 w-4 ml-1" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                    {subCategoriesByCategory[category].map(subCategory => (
+                        <DropdownMenuItem key={subCategory} asChild>
+                             <Link href={`/search?q=${encodeURIComponent(subCategory)}`}>
+                                {subCategory}
+                            </Link>
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
           ))}
+            <Link
+              href="/store-locator"
+              className={cn(
+                'text-sm font-medium transition-colors hover:text-accent',
+                pathname === '/store-locator' ? 'text-accent' : 'text-muted-foreground'
+              )}
+            >
+              Store Locator
+            </Link>
         </nav>
 
         <div className="flex items-center gap-4">
@@ -104,19 +139,41 @@ export function Header() {
                     </SheetTrigger>
                 </div>
                 <nav className="flex flex-col gap-4 p-4 mt-4">
-                  {navLinks.map((link) => (
                     <Link
-                      key={link.href}
-                      href={link.href}
+                      href="/"
                       className={cn(
                         'text-lg font-medium transition-colors hover:text-accent',
-                        pathname === link.href ? 'text-accent' : 'text-foreground'
+                        pathname === '/' ? 'text-accent' : 'text-foreground'
                       )}
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
-                      {link.label}
+                      Home
                     </Link>
+                  {categories.map(category => (
+                    <div key={category}>
+                        <h3 className="font-bold text-muted-foreground mb-2">{category}</h3>
+                        {subCategoriesByCategory[category].map(subCategory => (
+                             <Link
+                                key={subCategory}
+                                href={`/search?q=${encodeURIComponent(subCategory)}`}
+                                className="block text-lg font-medium transition-colors hover:text-accent text-foreground py-1"
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                >
+                                {subCategory}
+                            </Link>
+                        ))}
+                    </div>
                   ))}
+                   <Link
+                      href="/store-locator"
+                      className={cn(
+                        'text-lg font-medium transition-colors hover:text-accent pt-4 border-t mt-4',
+                        pathname === '/store-locator' ? 'text-accent' : 'text-foreground'
+                      )}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      Store Locator
+                    </Link>
                 </nav>
               </div>
             </SheetContent>

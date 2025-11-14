@@ -37,7 +37,7 @@ export function ProductCard({ product }: ProductCardProps) {
             />
           </Link>
           {product.stock > 0 && product.stock <= 5 && (
-            <Badge variant="destructive" className="absolute top-2 right-2 animate-pulse">¡Últimas unidades!</Badge>
+             <Badge variant="destructive" className="absolute top-2 right-2 animate-pulse">¡Últimas unidades!</Badge>
           )}
         </CardHeader>
         <CardContent className="p-4 flex-grow">

@@ -6,11 +6,14 @@ import { useMemo } from 'react';
 import type { Product } from '@/lib/types';
 import { ProductCarousel } from '@/components/product-carousel';
 import { HeroCarousel } from '@/components/hero-carousel';
+import { HotOfferCarousel } from '@/components/hot-offer-carousel';
 
 export default function Home() {
   const { viewingHistory } = useViewingHistory();
 
   const activeProducts = useMemo(() => products.filter(p => p.status === 'active' && p.stock > 0), []);
+
+  const hotOffers = useMemo(() => activeProducts.filter(p => p.stock <= 5), [activeProducts]);
 
   const mostViewedProducts = useMemo(() => {
     const productViewCounts = viewingHistory.reduce((acc, id) => {
@@ -50,6 +53,16 @@ export default function Home() {
       <HeroCarousel />
 
       <section id="products" className="space-y-16 mt-16">
+        {hotOffers.length > 0 && (
+          <div>
+            <h2 className="text-3xl font-headline font-bold text-destructive mb-6 flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-8 w-8"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+              Ofertas Hot
+            </h2>
+            <HotOfferCarousel products={hotOffers} />
+          </div>
+        )}
+
         <div>
           <h2 className="text-3xl font-headline font-bold text-accent mb-6">
             Populares

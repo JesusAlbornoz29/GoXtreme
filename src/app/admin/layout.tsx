@@ -1,9 +1,13 @@
+
 'use client';
 
 import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SidebarProvider, Sidebar, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarContent, SidebarHeader, SidebarInset } from '@/components/ui/sidebar';
+import Link from 'next/link';
+import { Package, ShoppingCart } from 'lucide-react';
 
 export default function AdminLayout({
   children,
@@ -37,5 +41,38 @@ export default function AdminLayout({
   }
 
   // Si es admin, muestra el contenido de la página de admin.
-  return <>{children}</>;
+  return (
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarContent>
+          <SidebarHeader>
+             <h2 className="text-xl font-bold">Admin</h2>
+          </SidebarHeader>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link href="/admin/orders">
+                  <ShoppingCart />
+                  <span>Órdenes</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link href="/admin/products">
+                  <Package />
+                  <span>Productos</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset>
+        <div className="p-4 sm:p-6 lg:p-8">
+            {children}
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
+  );
 }

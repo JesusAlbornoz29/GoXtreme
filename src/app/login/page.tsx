@@ -9,9 +9,10 @@ import {
   signInWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
+  getAuth,
 } from 'firebase/auth';
 
-import { useAuth } from '@/firebase';
+import { useAuth, useFirebaseApp } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -85,10 +86,10 @@ export default function LoginPage() {
   }
 
   const handleGoogleSignIn = async () => {
-    if (!auth) return;
+    const authInstance = getAuth();
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      await signInWithPopup(authInstance, provider);
       toast({
         title: 'Inicio de Sesión Exitoso',
         description: "¡Bienvenido!",

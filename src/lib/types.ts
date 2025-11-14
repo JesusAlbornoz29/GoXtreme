@@ -38,3 +38,20 @@ export type Store = {
   phone: string;
   hours: string;
 };
+
+export type Spot = {
+  id: string;
+  name: string;
+  description: string;
+  address: string;
+  imageUrl: string;
+};
+
+export type SkateEvent = {
+  id: string;
+  name: string;
+  description: string;
+  address: string;
+  date: string;
+  imageUrl: string;
+};

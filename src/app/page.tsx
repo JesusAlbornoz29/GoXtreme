@@ -1,13 +1,15 @@
 'use client';
 
-import { products } from '@/lib/data';
+import { products, spots, skateEvents } from '@/lib/data';
 import { useViewingHistory } from '@/hooks/use-viewing-history';
 import { useMemo } from 'react';
 import type { Product } from '@/lib/types';
 import { ProductCarousel } from '@/components/product-carousel';
 import { HeroCarousel } from '@/components/hero-carousel';
 import { HotOfferCarousel } from '@/components/hot-offer-carousel';
-import { Zap } from 'lucide-react';
+import { Zap, MapPin, CalendarDays } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { CommunityCard } from '@/components/community-card';
 
 export default function Home() {
   const { viewingHistory } = useViewingHistory();
@@ -17,7 +19,7 @@ export default function Home() {
   const hotOffers = useMemo(() => {
     const now = new Date();
     return activeProducts.filter(p => 
-      (p.hotOfferUntil && new Date(p.hotOfferUntil) > now) || (p.stock > 0 && p.stock <= 5)
+      (p.hotOfferUntil && new Date(p.hotOfferUntil) > now && p.salePrice) || (p.stock > 0 && p.stock <= 5)
     );
   }, [activeProducts]);
 
@@ -104,8 +106,38 @@ export default function Home() {
           <ProductCarousel products={clothingAndShoes} />
         </div>
       </section>
+
+      <section id="community" className="mt-24">
+          <h2 className="text-3xl font-headline font-bold text-accent mb-8 text-center">
+              Comunidad GoXtreme
+          </h2>
+          <Tabs defaultValue="spots" className="w-full">
+              <TabsList className="grid w-full max-w-md mx-auto grid-cols-2">
+                  <TabsTrigger value="spots">
+                      <MapPin className="mr-2 h-4 w-4"/>
+                      Spots
+                  </TabsTrigger>
+                  <TabsTrigger value="events">
+                      <CalendarDays className="mr-2 h-4 w-4"/>
+                      Eventos
+                  </TabsTrigger>
+              </TabsList>
+              <TabsContent value="spots" className="mt-8">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                      {spots.map(spot => (
+                          <CommunityCard key={spot.id} item={spot} />
+                      ))}
+                  </div>
+              </TabsContent>
+              <TabsContent value="events" className="mt-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                      {skateEvents.map(event => (
+                          <CommunityCard key={event.id} item={event} />
+                      ))}
+                  </div>
+              </TabsContent>
+          </Tabs>
+      </section>
     </div>
   );
 }
-
-    

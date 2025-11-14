@@ -1,4 +1,4 @@
-import type { Product, Store } from './types';
+import type { Product, Store, Spot, SkateEvent } from './types';
 
 export let products: Product[] = [
   {
@@ -45,6 +45,8 @@ export let products: Product[] = [
     name: 'Vortex Swirl Wheels',
     description: '54mm 99a wheels with a unique swirl effect. Ideal for park and street.',
     price: 35.0,
+    salePrice: 29.99,
+    hotOfferUntil: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
     baseCost: 15.0,
     desiredProfit: 13.61,
     imageUrls: ['https://images.unsplash.com/photo-1761772913892-16e3a7f67ed6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxza2F0ZWJvYXJkJTIwd2hlZWxzfGVufDB8fHx8MTc2MzE1NTE2MHww&ixlib=rb-4.1.0&q=80&w=1080'],
@@ -343,6 +345,57 @@ export const stores: Store[] = [
       phone: '(718) 555-9012',
       hours: 'Mon-Sat: 11am - 7pm, Sun: Closed',
     },
+  ];
+
+  export const spots: Spot[] = [
+    {
+      id: 'spot-001',
+      name: 'Venice Beach Skatepark',
+      description: 'Legendario parque de patinaje frente a la playa, conocido por su icónico diseño de piscina y su vibrante escena callejera.',
+      address: '1800 Ocean Front Walk, Venice, CA 90291',
+      imageUrl: 'https://images.unsplash.com/photo-1544283838-03cc7a133333?q=80&w=2070&auto=format&fit=crop'
+    },
+    {
+      id: 'spot-002',
+      name: 'The Berrics',
+      description: 'Un skatepark cubierto privado y de renombre mundial propiedad de los patinadores profesionales Steve Berra y Eric Koston.',
+      address: '2535 E 12th St, Los Angeles, CA 90021',
+      imageUrl: 'https://images.unsplash.com/photo-1599691884523-9457a41aa69b?q=80&w=2070&auto=format=fit=crop'
+    },
+    {
+      id: 'spot-003',
+      name: 'Burnside Skatepark',
+      description: 'Un famoso parque de patinaje DIY (hazlo tú mismo) bajo el puente Burnside, construido por patinadores para patinadores.',
+      address: 'SE 2nd Ave, Portland, OR 97232',
+      imageUrl: 'https://images.unsplash.com/photo-1559676953-4809d3751772?q=80&w=2070&auto=format=fit=crop'
+    }
+  ];
+  
+  export const skateEvents: SkateEvent[] = [
+    {
+      id: 'event-001',
+      name: 'Vans Park Series World Championships',
+      description: 'El campeonato mundial oficial de patinaje en parque, con los mejores patinadores del mundo.',
+      address: 'Salt Lake City, UT',
+      date: '2024-09-07',
+      imageUrl: 'https://images.unsplash.com/photo-1636532448557-985a9SA14F1c?q=80&w=2070&auto=format=fit=crop'
+    },
+    {
+      id: 'event-002',
+      name: 'Tampa Pro',
+      description: 'Una de las competiciones de patinaje callejero más prestigiosas y antiguas del mundo.',
+      address: 'Skatepark of Tampa, 4215 E. Columbus Dr, Tampa, FL 33605',
+      date: '2025-03-22',
+      imageUrl: 'https://images.unsplash.com/photo-1522855110943-448d674b7fad?q=80&w=2070&auto=format=fit=crop'
+    },
+    {
+      id: 'event-003',
+      name: 'Go Skateboarding Day',
+      description: 'Una celebración mundial anual del patinaje, con eventos locales, quedadas y sesiones en todo el mundo.',
+      address: 'En todo el mundo',
+      date: '2025-06-21',
+      imageUrl: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=2070&auto=format=fit=crop'
+    }
   ];
 
   export function findProduct(id?: string): Product | undefined {

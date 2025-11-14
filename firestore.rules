@@ -68,6 +68,30 @@ service cloud.firestore {
     }
 
     /**
+     * @description Security rules for the /spots/{spotId} collection.
+     * @path /spots/{spotId}
+     * @allow (get, list) Any user can read spot details.
+     * @deny (create, update, delete) No user can create, update, or delete spots through the client.
+     * @principle Allows public read access to spot information while restricting write access.
+     */
+    match /spots/{spotId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Security rules for the /skateEvents/{eventId} collection.
+     * @path /skateEvents/{eventId}
+     * @allow (get, list) Any user can read event details.
+     * @deny (create, update, delete) No user can create, update, or delete events through the client.
+     * @principle Allows public read access to event information while restricting write access.
+     */
+    match /skateEvents/{eventId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
      * @description Security rules for the /users/{userId} collection.
      * @path /users/{userId}
      * @allow (create) Allows a user to create their own profile if the userId matches their auth UID.
@@ -167,3 +191,4 @@ service cloud.firestore {
     }
   }
 }
+    

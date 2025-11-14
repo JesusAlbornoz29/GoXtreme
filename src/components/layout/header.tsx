@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ShoppingCart, Menu, X, ChevronDown } from 'lucide-react';
+import { ShoppingCart, Menu, X, ChevronDown, User as UserIcon, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/hooks/use-cart';
 import { usePathname } from 'next/navigation';
@@ -11,10 +11,14 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { products } from '@/lib/data';
+import { useUser, useAuth } from '@/firebase';
+import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 const SkateboardingIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -66,6 +70,69 @@ export function Header() {
   const { cartCount } = useCart();
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+
+  const handleGoogleSignIn = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (error) {
+      console.error("Error signing in with Google: ", error);
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.error("Error signing out: ", error);
+    }
+  };
+
+  const UserMenu = () => {
+    if (isUserLoading) {
+      return null;
+    }
+
+    if (user) {
+      return (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+              <Avatar className="h-8 w-8">
+                <AvatarImage src={user.photoURL || undefined} alt={user.displayName || 'User'} />
+                <AvatarFallback>{user.displayName?.[0]}</AvatarFallback>
+              </Avatar>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem disabled>
+              <div className="flex flex-col">
+                <span className="font-medium">{user.displayName}</span>
+                <span className="text-xs text-muted-foreground">{user.email}</span>
+              </div>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href="/admin/orders">Admin</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={handleSignOut}>
+              <LogOut className="mr-2 h-4 w-4" />
+              <span>Log out</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      );
+    }
+
+    return (
+      <Button onClick={handleGoogleSignIn} variant="outline">
+        <UserIcon className="mr-2 h-4 w-4" />
+        Login
+      </Button>
+    );
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -99,7 +166,7 @@ export function Header() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
-                {subCategoriesByCategory[category].map((subCategory) => (
+                {subCategoriesByCategory[category]?.map((subCategory) => (
                   <DropdownMenuItem key={subCategory} asChild>
                     <Link href={`/search?q=${encodeURIComponent(subCategory)}`}>
                       {subCategory}
@@ -123,6 +190,7 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-4">
+           <UserMenu />
           <Link href="/cart" passHref>
             <Button variant="ghost" size="icon" aria-label="Open shopping cart">
               <div className="relative">
@@ -178,7 +246,7 @@ export function Header() {
                       <h3 className="font-bold text-muted-foreground mb-2 mt-4">
                         {category}
                       </h3>
-                      {subCategoriesByCategory[category].map((subCategory) => (
+                      {subCategoriesByCategory[category]?.map((subCategory) => (
                         <Link
                           key={subCategory}
                           href={`/search?q=${encodeURIComponent(subCategory)}`}

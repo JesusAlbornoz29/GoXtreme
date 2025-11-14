@@ -74,12 +74,14 @@ export default function RegisterPage() {
         displayName: values.name,
       });
 
+      const isAdmin = values.email === 'alfredojesus.albornoz@gmail.com';
+
       await setDoc(doc(firestore, 'users', user.uid), {
         id: user.uid,
         email: user.email,
         displayName: values.name,
         photoURL: user.photoURL,
-        isAdmin: false, 
+        isAdmin,
       });
 
       toast({

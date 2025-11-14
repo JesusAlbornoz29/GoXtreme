@@ -18,7 +18,7 @@ export function ProductCarousel({ products }: ProductCarouselProps) {
     <Carousel
       opts={{
         align: 'start',
-        loop: true,
+        loop: products.length > 3,
       }}
       className="w-full"
     >
@@ -31,8 +31,8 @@ export function ProductCarousel({ products }: ProductCarouselProps) {
           </CarouselItem>
         ))}
       </CarouselContent>
-      <CarouselPrevious className="hidden lg:flex" />
-      <CarouselNext className="hidden lg:flex" />
+      <CarouselPrevious className="flex -left-4 text-accent border-accent hover:bg-accent/10 hover:text-accent" />
+      <CarouselNext className="flex -right-4 text-accent border-accent hover:bg-accent/10 hover:text-accent" />
     </Carousel>
   );
 }

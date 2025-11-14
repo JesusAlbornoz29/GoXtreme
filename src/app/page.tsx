@@ -13,7 +13,13 @@ export default function Home() {
 
   const activeProducts = useMemo(() => products.filter(p => p.status === 'active' && p.stock > 0), []);
 
-  const hotOffers = useMemo(() => activeProducts.filter(p => p.stock <= 5), [activeProducts]);
+  const hotOffers = useMemo(() => {
+    const now = new Date();
+    return activeProducts.filter(p => 
+      (p.hotOfferUntil && new Date(p.hotOfferUntil) > now) || p.stock <= 5
+    );
+  }, [activeProducts]);
+
 
   const mostViewedProducts = useMemo(() => {
     const productViewCounts = viewingHistory.reduce((acc, id) => {

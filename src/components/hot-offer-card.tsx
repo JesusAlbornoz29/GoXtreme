@@ -9,6 +9,8 @@ import { useCart } from '@/hooks/use-cart';
 import { motion } from 'framer-motion';
 import { Badge } from './ui/badge';
 import { useEffect, useState } from 'react';
+import { CountdownTimer } from './countdown-timer';
+
 
 type HotOfferCardProps = {
   product: Product;
@@ -21,52 +23,13 @@ const FireIcon = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 
-const CountdownTimer = () => {
-    const calculateTimeLeft = () => {
-        const now = new Date();
-        const tomorrow = new Date(now);
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        tomorrow.setHours(0, 0, 0, 0);
-        
-        const difference = +tomorrow - +now;
-        
-        let timeLeft = {};
-
-        if (difference > 0) {
-            timeLeft = {
-                hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-                minutes: Math.floor((difference / 1000 / 60) % 60),
-                seconds: Math.floor((difference / 1000) % 60),
-            };
-        }
-        
-        return timeLeft as { hours: number, minutes: number, seconds: number };
-    }
-
-    const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
-
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            setTimeLeft(calculateTimeLeft());
-        }, 1000);
-
-        return () => clearTimeout(timer);
-    });
-
-    const formatTime = (time: number) => time.toString().padStart(2, '0');
-
-    return (
-        <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-white bg-black/50 px-2 py-1 rounded-full">
-            <span>{formatTime(timeLeft.hours)}:</span>
-            <span>{formatTime(timeLeft.minutes)}:</span>
-            <span>{formatTime(timeLeft.seconds)}</span>
-        </div>
-    );
-};
-
-
 export function HotOfferCard({ product }: HotOfferCardProps) {
   const { addToCart } = useCart();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const cardVariants = {
     hidden: { y: 20, opacity: 0 },
@@ -92,11 +55,11 @@ export function HotOfferCard({ product }: HotOfferCardProps) {
             <FireIcon className="h-8 w-8 text-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)] animate-pulse" style={{fill: 'orange'}}/>
           </div>
           <div className="absolute bottom-2 right-2">
-             <CountdownTimer />
+             {isClient && product.hotOfferUntil && <CountdownTimer expiryTimestamp={product.hotOfferUntil} />}
           </div>
         </CardHeader>
         <CardContent className="p-4 flex-grow bg-destructive/5">
-          <Badge variant="destructive" className="mb-2">¡ÚLTIMAS UNIDADES!</Badge>
+          <Badge variant="destructive" className="mb-2">¡OFERTA HOT!</Badge>
           <CardTitle className="font-headline text-2xl mb-2">
             <Link href={`/${product.id}`} className="hover:text-destructive transition-colors">
               {product.name}

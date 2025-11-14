@@ -11,6 +11,7 @@ export type Product = {
   subCategory: string;
   stock: number;
   status: 'active' | 'paused';
+  hotOfferUntil?: string; // ISO string for countdown
 };
 
 export type CartItem = Product & {

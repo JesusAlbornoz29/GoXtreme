@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { products as initialProducts, updateProduct } from '@/lib/data';
 import type { Product } from '@/lib/types';
-import { PlusCircle, Edit, Trash2, ChevronLeft, ChevronRight, CheckCircle, XCircle } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, ChevronLeft, ChevronRight, Zap, Timer } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -32,6 +32,7 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
+import { CountdownTimer } from '@/components/countdown-timer';
 
 const URUGUAY_VAT = 0.22;
 
@@ -186,6 +187,14 @@ export default function AdminProductsPage() {
         return [];
     }, [currentProduct?.category, isNewCategory, subCategoriesByCategory]);
 
+    const activateHotOffer = () => {
+        if (currentProduct) {
+            const expiryDate = new Date();
+            expiryDate.setHours(expiryDate.getHours() + 24);
+            setCurrentProduct({ ...currentProduct, hotOfferUntil: expiryDate.toISOString() });
+        }
+    };
+
 
     return (
       <div className="space-y-8">
@@ -205,7 +214,7 @@ export default function AdminProductsPage() {
               <TableRow>
                 <TableHead>Estado</TableHead>
                 <TableHead>Nombre</TableHead>
-                <TableHead>Categoría</TableHead>
+                <TableHead>Oferta Hot</TableHead>
                 <TableHead>Stock</TableHead>
                 <TableHead>Precio</TableHead>
                 <TableHead className="w-[120px]">Acciones</TableHead>
@@ -220,7 +229,16 @@ export default function AdminProductsPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="font-medium">{product.name}</TableCell>
-                  <TableCell>{product.category}</TableCell>
+                  <TableCell>
+                    {product.hotOfferUntil && new Date(product.hotOfferUntil) > new Date() ? (
+                        <div className="flex items-center gap-2 text-destructive font-bold">
+                            <Timer className="h-4 w-4" />
+                            <CountdownTimer expiryTimestamp={product.hotOfferUntil} />
+                        </div>
+                    ) : (
+                        <span className="text-muted-foreground">-</span>
+                    )}
+                  </TableCell>
                   <TableCell>
                     <Badge variant={product.stock > 5 ? 'outline' : 'destructive'}>
                       {product.stock}
@@ -292,6 +310,19 @@ export default function AdminProductsPage() {
                         <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="status" className="text-right">Publicado</Label>
                             <Switch id="status" checked={currentProduct?.status === 'active'} onCheckedChange={(checked) => setCurrentProduct({ ...currentProduct, status: checked ? 'active' : 'paused' })} />
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label className="text-right">Oferta Hot</Label>
+                            <div className="col-span-3">
+                                {currentProduct?.hotOfferUntil && new Date(currentProduct.hotOfferUntil) > new Date() ? (
+                                    <div className='flex items-center gap-2 text-sm'>
+                                        <span>Activa hasta: {new Date(currentProduct.hotOfferUntil).toLocaleString()}</span>
+                                        <Button variant="ghost" size="sm" onClick={() => setCurrentProduct({...currentProduct, hotOfferUntil: undefined})}>Cancelar</Button>
+                                    </div>
+                                ) : (
+                                    <Button variant="outline" size="sm" onClick={activateHotOffer}><Zap className="mr-2 h-4 w-4" /> Activar Oferta 24hs</Button>
+                                )}
+                            </div>
                         </div>
                       <div className="grid grid-cols-4 items-center gap-4">
                           <Label htmlFor="category" className="text-right">Categoría</Label>

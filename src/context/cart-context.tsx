@@ -90,7 +90,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         dispatch({ type: 'SET_STATE', payload: JSON.parse(storedState) });
       }
     } catch (error) {
-      console.error("Could not load cart from localStorage", error);
+      console.error("No se pudo cargar el carrito desde localStorage", error);
     }
   }, []);
 
@@ -98,15 +98,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem('goxreme_cart', JSON.stringify(state));
     } catch (error) {
-      console.error("Could not save cart to localStorage", error);
+      console.error("No se pudo guardar el carrito en localStorage", error);
     }
   }, [state]);
 
   const addToCart = (product: Product) => {
     dispatch({ type: 'ADD_ITEM', payload: product });
     toast({
-      title: 'Added to Cart',
-      description: `${product.name} is now in your cart.`,
+      title: 'Añadido al Carrito',
+      description: `${product.name} está ahora en tu carrito.`,
     });
   };
 
@@ -115,8 +115,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'REMOVE_ITEM', payload: { id } });
     if(item) {
         toast({
-            title: 'Removed from Cart',
-            description: `${item.name} has been removed.`,
+            title: 'Eliminado del Carrito',
+            description: `${item.name} ha sido eliminado.`,
             variant: 'destructive',
         });
     }

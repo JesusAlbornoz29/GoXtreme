@@ -79,7 +79,7 @@ export function Header() {
     try {
       await signInWithPopup(auth, provider);
     } catch (error) {
-      console.error("Error signing in with Google: ", error);
+      console.error("Error al iniciar sesión con Google: ", error);
     }
   };
 
@@ -88,7 +88,7 @@ export function Header() {
     try {
       await signOut(auth);
     } catch (error) {
-      console.error("Error signing out: ", error);
+      console.error("Error al cerrar sesión: ", error);
     }
   };
 
@@ -121,7 +121,7 @@ export function Header() {
             </DropdownMenuItem>
             <DropdownMenuItem onClick={handleSignOut}>
               <LogOut className="mr-2 h-4 w-4" />
-              <span>Log out</span>
+              <span>Cerrar Sesión</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -156,7 +156,7 @@ export function Header() {
               pathname === '/' ? 'text-accent' : 'text-muted-foreground'
             )}
           >
-            Home
+            Inicio
           </Link>
           {mainCategories.map((category) => (
             <DropdownMenu key={category}>
@@ -189,14 +189,14 @@ export function Header() {
                 : 'text-muted-foreground'
             )}
           >
-            Store Locator
+            Tiendas
           </Link>
         </nav>
 
         <div className="flex items-center gap-4">
            <UserMenu />
           <Link href="/cart" passHref>
-            <Button variant="ghost" size="icon" aria-label="Open shopping cart">
+            <Button variant="ghost" size="icon" aria-label="Abrir carrito de compras">
               <div className="relative">
                 <ShoppingCart className="h-6 w-6" />
                 {cartCount > 0 && (
@@ -211,7 +211,7 @@ export function Header() {
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden">
                 <Menu className="h-6 w-6" />
-                <span className="sr-only">Open menu</span>
+                <span className="sr-only">Abrir menú</span>
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-[300px] sm:w-[400px]">
@@ -230,7 +230,7 @@ export function Header() {
                   <SheetTrigger asChild>
                     <Button variant="ghost" size="icon">
                       <X className="h-6 w-6" />
-                      <span className="sr-only">Close menu</span>
+                      <span className="sr-only">Cerrar menú</span>
                     </Button>
                   </SheetTrigger>
                 </div>
@@ -243,7 +243,7 @@ export function Header() {
                     )}
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    Home
+                    Inicio
                   </Link>
                   {mainCategories.map((category) => (
                     <div key={category}>
@@ -272,7 +272,7 @@ export function Header() {
                     )}
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    Store Locator
+                    Tiendas
                   </Link>
                 </nav>
               </div>

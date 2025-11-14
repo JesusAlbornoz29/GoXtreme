@@ -12,14 +12,14 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
 const formSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters.'),
-  email: z.string().email('Invalid email address.'),
-  address: z.string().min(5, 'Address is too short.'),
-  city: z.string().min(2, 'City is too short.'),
-  zip: z.string().regex(/^\d{5}$/, 'Invalid ZIP code.'),
-  card: z.string().regex(/^\d{16}$/, 'Invalid card number.'),
-  expiry: z.string().regex(/^(0[1-9]|1[0-2])\/\d{2}$/, 'Invalid expiry date (MM/YY).'),
-  cvc: z.string().regex(/^\d{3,4}$/, 'Invalid CVC.'),
+  name: z.string().min(2, 'El nombre debe tener al menos 2 caracteres.'),
+  email: z.string().email('Dirección de correo electrónico inválida.'),
+  address: z.string().min(5, 'La dirección es demasiado corta.'),
+  city: z.string().min(2, 'La ciudad es demasiado corta.'),
+  zip: z.string().regex(/^\d{5}$/, 'Código postal inválido.'),
+  card: z.string().regex(/^\d{16}$/, 'Número de tarjeta inválido.'),
+  expiry: z.string().regex(/^(0[1-9]|1[0-2])\/\d{2}$/, 'Fecha de caducidad inválida (MM/AA).'),
+  cvc: z.string().regex(/^\d{3,4}$/, 'CVC inválido.'),
 });
 
 export default function CheckoutPage() {
@@ -47,13 +47,13 @@ export default function CheckoutPage() {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log('Form Submitted:', values);
+    console.log('Formulario Enviado:', values);
     clearCart();
     router.push('/order-confirmation');
   }
   
   if (cartItems.length === 0) {
-    return null; // or a loading spinner
+    return null; // o un spinner de carga
   }
 
   return (
@@ -62,49 +62,49 @@ export default function CheckoutPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
         <Card>
           <CardHeader>
-            <CardTitle>Shipping & Payment</CardTitle>
-            <CardDescription>Enter your details to complete the purchase.</CardDescription>
+            <CardTitle>Envío y Pago</CardTitle>
+            <CardDescription>Introduce tus datos para completar la compra.</CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <FormField control={form.control} name="name" render={({ field }) => (
-                  <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel>Nombre Completo</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField control={form.control} name="email" render={({ field }) => (
                   <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField control={form.control} name="address" render={({ field }) => (
-                  <FormItem><FormLabel>Address</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel>Dirección</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <div className="grid grid-cols-2 gap-4">
                   <FormField control={form.control} name="city" render={({ field }) => (
-                    <FormItem><FormLabel>City</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel>Ciudad</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
                   <FormField control={form.control} name="zip" render={({ field }) => (
-                    <FormItem><FormLabel>ZIP Code</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel>Código Postal</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
                 </div>
                 <FormField control={form.control} name="card" render={({ field }) => (
-                  <FormItem><FormLabel>Card Number</FormLabel><FormControl><Input placeholder="•••• •••• •••• ••••" {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel>Número de Tarjeta</FormLabel><FormControl><Input placeholder="•••• •••• •••• ••••" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                  <div className="grid grid-cols-2 gap-4">
                   <FormField control={form.control} name="expiry" render={({ field }) => (
-                    <FormItem><FormLabel>Expiry</FormLabel><FormControl><Input placeholder="MM/YY" {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel>Caducidad</FormLabel><FormControl><Input placeholder="MM/AA" {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
                   <FormField control={form.control} name="cvc" render={({ field }) => (
                     <FormItem><FormLabel>CVC</FormLabel><FormControl><Input placeholder="•••" {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
                 </div>
                 <Button type="submit" size="lg" className="w-full" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting ? 'Processing...' : `Pay $${cartTotal.toFixed(2)}`}
+                  {form.formState.isSubmitting ? 'Procesando...' : `Pagar $${cartTotal.toFixed(2)}`}
                 </Button>
               </form>
             </Form>
           </CardContent>
         </Card>
         <div>
-          <h2 className="text-2xl font-headline mb-4">Order Summary</h2>
+          <h2 className="text-2xl font-headline mb-4">Resumen del Pedido</h2>
             <Card>
                 <CardContent className="p-6 space-y-4">
                     {cartItems.map(item => (

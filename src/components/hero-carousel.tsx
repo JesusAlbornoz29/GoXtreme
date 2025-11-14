@@ -18,32 +18,32 @@ const heroItems = [
   {
     id: 'hero-1',
     imageId: 'hero-image-1',
-    title: 'GoXtreme Collection',
-    subtitle: 'Hand-picked gear for the ultimate skate experience.',
-    buttonText: 'Explore Now',
+    title: 'Colección GoXtreme',
+    subtitle: 'Equipamiento seleccionado para la mejor experiencia de skate.',
+    buttonText: 'Explorar Ahora',
     buttonLink: '/#products',
   },
   {
     id: 'hero-2',
     imageId: 'hero-image-2',
-    title: 'New Arrivals',
-    subtitle: 'Fresh decks, wheels, and more just dropped.',
-    buttonText: 'Shop New',
+    title: 'Nuevos Arribos',
+    subtitle: 'Nuevas tablas, ruedas y más recién llegados.',
+    buttonText: 'Comprar Novedades',
     buttonLink: '/search?q=Decks',
   },
   {
     id: 'hero-3',
     imageId: 'hero-image-3',
-    title: 'Outlet Sale',
-    subtitle: 'Up to 50% off on selected items. Get them while they last!',
-    buttonText: 'View Deals',
+    title: 'Venta de Outlet',
+    subtitle: 'Hasta 50% de descuento en artículos seleccionados. ¡Consíguelos mientras duren!',
+    buttonText: 'Ver Ofertas',
     buttonLink: '/search?q=ruedas',
   },
 ];
 
 export function HeroCarousel() {
   const plugin = React.useRef(
-    Autoplay({ delay: 5000, stopOnInteraction: false })
+    Autoplay({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true })
   );
 
   return (
@@ -51,8 +51,6 @@ export function HeroCarousel() {
       opts={{ loop: true }}
       plugins={[plugin.current]}
       className="w-full"
-      onMouseEnter={plugin.current.stop}
-      onMouseLeave={plugin.current.play}
     >
       <CarouselContent>
         {heroItems.map((item) => {

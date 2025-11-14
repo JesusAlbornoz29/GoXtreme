@@ -33,8 +33,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 
 const formSchema = z.object({
-  email: z.string().email('Invalid email address.'),
-  password: z.string().min(1, 'Password is required.'),
+  email: z.string().email('Dirección de correo electrónico inválida.'),
+  password: z.string().min(1, 'La contraseña es requerida.'),
 });
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -67,19 +67,19 @@ export default function LoginPage() {
     try {
       await signInWithEmailAndPassword(auth, values.email, values.password);
       toast({
-        title: 'Login Successful',
-        description: "Welcome back!",
+        title: 'Inicio de Sesión Exitoso',
+        description: "¡Bienvenido de nuevo!",
       });
       router.push('/');
     } catch (error: any) {
       console.error(error);
       toast({
         variant: 'destructive',
-        title: 'Uh oh! Something went wrong.',
+        title: '¡Uy! Algo salió mal.',
         description:
           error.code === 'auth/invalid-credential'
-            ? 'Invalid email or password.'
-            : 'There was a problem with your request.',
+            ? 'Email o contraseña inválidos.'
+            : 'Hubo un problema con tu solicitud.',
       });
     }
   }
@@ -90,16 +90,16 @@ export default function LoginPage() {
     try {
       await signInWithPopup(auth, provider);
       toast({
-        title: 'Login Successful',
-        description: "Welcome!",
+        title: 'Inicio de Sesión Exitoso',
+        description: "¡Bienvenido!",
       });
       router.push('/');
     } catch (error) {
-      console.error('Error signing in with Google: ', error);
+      console.error('Error al iniciar sesión con Google: ', error);
       toast({
         variant: 'destructive',
-        title: 'Google Sign-In Failed',
-        description: 'Could not sign in with Google. Please try again.',
+        title: 'Falló el inicio de sesión con Google',
+        description: 'No se pudo iniciar sesión con Google. Por favor, inténtalo de nuevo.',
       });
     }
   };
@@ -108,9 +108,9 @@ export default function LoginPage() {
     <div className="container flex min-h-[80vh] items-center justify-center py-12">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl font-headline">Welcome Back</CardTitle>
+          <CardTitle className="text-3xl font-headline">Bienvenido de Nuevo</CardTitle>
           <CardDescription>
-            Sign in to your account to continue
+            Inicia sesión en tu cuenta para continuar
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -134,7 +134,7 @@ export default function LoginPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel>Contraseña</FormLabel>
                     <FormControl>
                       <Input type="password" {...field} />
                     </FormControl>
@@ -147,7 +147,7 @@ export default function LoginPage() {
                 className="w-full"
                 disabled={form.formState.isSubmitting}
               >
-                {form.formState.isSubmitting ? 'Signing in...' : 'Sign In'}
+                {form.formState.isSubmitting ? 'Iniciando sesión...' : 'Iniciar Sesión'}
               </Button>
             </form>
           </Form>
@@ -161,15 +161,15 @@ export default function LoginPage() {
               onClick={handleGoogleSignIn}
             >
               <GoogleIcon className="mr-2 h-4 w-4" />
-              Sign in with Google
+              Iniciar sesión con Google
             </Button>
             <p className="text-center text-sm text-muted-foreground">
-              Don&apos;t have an account?{' '}
+              ¿No tienes una cuenta?{' '}
               <Link
                 href="/register"
                 className="font-semibold text-accent hover:underline"
               >
-                Sign up
+                Regístrate
               </Link>
             </p>
           </div>

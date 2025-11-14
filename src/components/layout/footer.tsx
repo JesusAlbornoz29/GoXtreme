@@ -35,11 +35,11 @@ export function Footer() {
         <div className="flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="text-center md:text-left">
             <p className="text-sm text-muted-foreground">
-              &copy; {new Date().getFullYear()} GoXtreme. All Rights Reserved.
+              &copy; {new Date().getFullYear()} GoXtreme. Todos los derechos reservados.
             </p>
           </div>
           <div className="flex items-center gap-4">
-            <p className="text-sm font-semibold text-muted-foreground">Follow Us:</p>
+            <p className="text-sm font-semibold text-muted-foreground">Síguenos:</p>
             <div className="flex gap-2">
               {socialLinks.map((social) => (
                 <Link
@@ -48,7 +48,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-muted-foreground hover:text-accent transition-colors"
-                  aria-label={`Follow us on ${social.name}`}
+                  aria-label={`Síguenos en ${social.name}`}
                 >
                   {social.icon}
                 </Link>

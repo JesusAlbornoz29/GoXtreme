@@ -33,13 +33,13 @@ import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z
   .object({
-    name: z.string().min(2, 'Name must be at least 2 characters.'),
-    email: z.string().email('Invalid email address.'),
-    password: z.string().min(6, 'Password must be at least 6 characters.'),
+    name: z.string().min(2, 'El nombre debe tener al menos 2 caracteres.'),
+    email: z.string().email('Dirección de correo electrónico inválida.'),
+    password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres.'),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords don't match",
+    message: "Las contraseñas no coinciden",
     path: ['confirmPassword'],
   });
 
@@ -70,34 +70,32 @@ export default function RegisterPage() {
 
       const user = userCredential.user;
       
-      // Update the user's profile with their name
       await updateProfile(user, {
         displayName: values.name,
       });
 
-      // Create a user document in Firestore
       await setDoc(doc(firestore, 'users', user.uid), {
         id: user.uid,
         email: user.email,
         displayName: values.name,
         photoURL: user.photoURL,
-        isAdmin: false, // Default to not admin
+        isAdmin: false, 
       });
 
       toast({
-        title: 'Account Created!',
-        description: 'You have been successfully registered.',
+        title: '¡Cuenta Creada!',
+        description: 'Te has registrado exitosamente.',
       });
       router.push('/');
     } catch (error: any) {
       console.error(error);
       toast({
         variant: 'destructive',
-        title: 'Uh oh! Something went wrong.',
+        title: '¡Uy! Algo salió mal.',
         description:
           error.code === 'auth/email-already-in-use'
-            ? 'This email is already registered.'
-            : 'There was a problem with your request.',
+            ? 'Este correo electrónico ya está registrado.'
+            : 'Hubo un problema con tu solicitud.',
       });
     }
   }
@@ -106,9 +104,9 @@ export default function RegisterPage() {
     <div className="container flex min-h-[80vh] items-center justify-center py-12">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl font-headline">Create an Account</CardTitle>
+          <CardTitle className="text-3xl font-headline">Crear una Cuenta</CardTitle>
           <CardDescription>
-            Join the GoXtreme family today!
+            ¡Únete a la familia GoXtreme hoy!
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -119,7 +117,7 @@ export default function RegisterPage() {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Full Name</FormLabel>
+                    <FormLabel>Nombre Completo</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -145,7 +143,7 @@ export default function RegisterPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel>Contraseña</FormLabel>
                     <FormControl>
                       <Input type="password" {...field} />
                     </FormControl>
@@ -158,7 +156,7 @@ export default function RegisterPage() {
                 name="confirmPassword"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Confirm Password</FormLabel>
+                    <FormLabel>Confirmar Contraseña</FormLabel>
                     <FormControl>
                       <Input type="password" {...field} />
                     </FormControl>
@@ -171,17 +169,17 @@ export default function RegisterPage() {
                 className="w-full !mt-6"
                 disabled={form.formState.isSubmitting}
               >
-                {form.formState.isSubmitting ? 'Creating Account...' : 'Sign Up'}
+                {form.formState.isSubmitting ? 'Creando cuenta...' : 'Registrarse'}
               </Button>
             </form>
           </Form>
           <p className="text-center text-sm text-muted-foreground mt-6">
-            Already have an account?{' '}
+            ¿Ya tienes una cuenta?{' '}
             <Link
               href="/login"
               className="font-semibold text-accent hover:underline"
             >
-              Sign in
+              Iniciar sesión
             </Link>
           </p>
         </CardContent>

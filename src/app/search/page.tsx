@@ -39,11 +39,11 @@ function SearchPageContent() {
         <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
         <Input
           type="search"
-          placeholder="Search decks, wheels, trucks..."
+          placeholder="Buscar decks, ruedas, trucks..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="h-12 w-full rounded-full bg-input pl-12 pr-4 text-base"
-          aria-label="Search products"
+          aria-label="Buscar productos"
         />
       </div>
 

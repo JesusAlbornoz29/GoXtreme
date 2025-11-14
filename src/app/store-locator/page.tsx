@@ -7,10 +7,10 @@ export default function StoreLocatorPage() {
     <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8">
       <div className="text-center mb-12">
         <h1 className="text-4xl font-headline font-bold text-accent sm:text-5xl md:text-6xl">
-          Find a GoXtreme Store
+          Encuentra una Tienda GoXtreme
         </h1>
         <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-          Visit us in person and get a feel for the gear.
+          Visítanos en persona y siente el equipo.
         </p>
       </div>
 

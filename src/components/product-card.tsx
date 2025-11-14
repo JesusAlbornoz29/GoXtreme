@@ -49,7 +49,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <CardFooter className="p-4 flex justify-between items-center">
           <p className="text-xl font-bold text-accent">${product.price.toFixed(2)}</p>
           <Button onClick={() => addToCart(product)} variant="outline">
-            Add to Cart
+            Añadir al Carrito
           </Button>
         </CardFooter>
       </Card>

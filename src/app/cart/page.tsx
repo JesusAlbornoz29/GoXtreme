@@ -17,16 +17,16 @@ export default function CartPage() {
   return (
     <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8">
       <h1 className="text-4xl font-headline font-bold text-accent mb-8">
-        Your Cart
+        Tu Carrito
       </h1>
       
       {cartItems.length === 0 ? (
         <div className="text-center py-20 border-2 border-dashed border-border rounded-lg">
             <ShoppingCart className="mx-auto h-16 w-16 text-muted-foreground mb-4" />
-          <h2 className="text-2xl font-semibold mb-2">Your cart is empty</h2>
-          <p className="text-muted-foreground mb-6">Looks like you haven't added anything to your cart yet.</p>
+          <h2 className="text-2xl font-semibold mb-2">Tu carrito está vacío</h2>
+          <p className="text-muted-foreground mb-6">Parece que todavía no has añadido nada a tu carrito.</p>
           <Button asChild>
-            <Link href="/">Start Shopping</Link>
+            <Link href="/">Empezar a Comprar</Link>
           </Button>
         </div>
       ) : (
@@ -49,7 +49,7 @@ export default function CartPage() {
                     <Link href={`/${item.id}`} className="hover:text-accent">
                       <h3 className="font-headline text-xl sm:text-2xl mb-1">{item.name}</h3>
                     </Link>
-                    <p className="text-muted-foreground text-sm mb-2">${item.price.toFixed(2)} each</p>
+                    <p className="text-muted-foreground text-sm mb-2">${item.price.toFixed(2)} cada uno</p>
                     <div className="flex items-center">
                       <Input
                         type="number"
@@ -57,7 +57,7 @@ export default function CartPage() {
                         value={item.quantity}
                         onChange={(e) => updateQuantity(item.id, parseInt(e.target.value, 10))}
                         className="w-20 h-9"
-                        aria-label={`Quantity for ${item.name}`}
+                        aria-label={`Cantidad para ${item.name}`}
                       />
                     </div>
                   </div>
@@ -67,7 +67,7 @@ export default function CartPage() {
                       variant="ghost"
                       size="icon"
                       onClick={() => removeFromCart(item.id)}
-                      aria-label={`Remove ${item.name} from cart`}
+                      aria-label={`Eliminar ${item.name} del carrito`}
                     >
                       <Trash2 className="h-5 w-5 text-muted-foreground hover:text-destructive" />
                     </Button>
@@ -80,16 +80,16 @@ export default function CartPage() {
           <div className="lg:col-span-1">
             <Card className="sticky top-24">
               <CardHeader>
-                <CardTitle className="font-headline text-2xl">Order Summary</CardTitle>
+                <CardTitle className="font-headline text-2xl">Resumen del Pedido</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex justify-between">
-                  <span>Subtotal ({cartCount} items)</span>
+                  <span>Subtotal ({cartCount} productos)</span>
                   <span>${cartTotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Shipping</span>
-                  <span>Free</span>
+                  <span>Envío</span>
+                  <span>Gratis</span>
                 </div>
                 <Separator />
                 <div className="flex justify-between font-bold text-xl">
@@ -99,7 +99,7 @@ export default function CartPage() {
               </CardContent>
               <CardFooter>
                 <Button asChild size="lg" className="w-full">
-                  <Link href="/checkout">Proceed to Checkout</Link>
+                  <Link href="/checkout">Proceder al Pago</Link>
                 </Button>
               </CardFooter>
             </Card>

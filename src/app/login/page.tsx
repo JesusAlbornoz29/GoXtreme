@@ -12,7 +12,7 @@ import {
   getAuth,
 } from 'firebase/auth';
 
-import { useAuth, useFirebaseApp } from '@/firebase';
+import { useFirebaseApp } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -52,7 +52,7 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 export default function LoginPage() {
   const router = useRouter();
-  const auth = useAuth();
+  const app = useFirebaseApp(); // We still need the initialized app
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -64,8 +64,8 @@ export default function LoginPage() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!auth) return;
     try {
+      const auth = getAuth(app);
       await signInWithEmailAndPassword(auth, values.email, values.password);
       toast({
         title: 'Inicio de Sesión Exitoso',
@@ -86,10 +86,10 @@ export default function LoginPage() {
   }
 
   const handleGoogleSignIn = async () => {
-    const authInstance = getAuth();
-    const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(authInstance, provider);
+      const auth = getAuth(app);
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
       toast({
         title: 'Inicio de Sesión Exitoso',
         description: "¡Bienvenido!",
@@ -100,7 +100,7 @@ export default function LoginPage() {
       toast({
         variant: 'destructive',
         title: 'Falló el inicio de sesión con Google',
-        description: 'No se pudo iniciar sesión con Google. Por favor, inténtalo de nuevo.',
+        description: (error as Error).message || 'No se pudo iniciar sesión con Google. Por favor, inténtalo de nuevo.',
       });
     }
   };

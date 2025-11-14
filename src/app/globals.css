@@ -81,5 +81,23 @@
   }
   body {
     @apply bg-background text-foreground;
+    background-image: url('/graffiti-background.png');
+    background-blend-mode: overlay;
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+    background-color: hsl(var(--background));
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: hsla(var(--background), 0.8);
+    backdrop-filter: blur(2px);
+    z-index: -1;
   }
 }

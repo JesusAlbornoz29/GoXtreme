@@ -9,8 +9,6 @@ import { SidebarProvider, Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButt
 import Link from 'next/link';
 import { Package, ShoppingCart } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { cn } from '@/lib/utils';
-
 
 export default function AdminLayout({
   children,
@@ -33,7 +31,7 @@ export default function AdminLayout({
   // Mientras se verifica el usuario, muestra un esqueleto de carga.
   if (isUserLoading || !isAdmin) {
     return (
-      <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8">
+      <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8 mt-16">
         <div className="space-y-4">
           <Skeleton className="h-10 w-1/4" />
           <Skeleton className="h-12 w-full" />
@@ -73,7 +71,7 @@ export default function AdminLayout({
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
-        <div className="p-4 sm:p-6 lg:p-8">
+        <div className="p-4 sm:p-6 lg:p-8 pt-20">
             {children}
         </div>
       </SidebarInset>

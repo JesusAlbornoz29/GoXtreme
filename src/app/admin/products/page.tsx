@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, ChangeEvent } from 'react';
 import {
     Table,
     TableBody,
@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { products as initialProducts } from '@/lib/data';
 import type { Product } from '@/lib/types';
-import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -21,7 +21,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
   DialogClose
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -35,10 +34,34 @@ export default function AdminProductsPage() {
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [currentProduct, setCurrentProduct] = useState<Partial<Product> | null>(null);
 
-    const categories = useMemo(() => [...new Set(products.map(p => p.category))], [products]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage, setItemsPerPage] = useState(10);
+
+    const categories = useMemo(() => [...new Set(initialProducts.map(p => p.category))], [initialProducts]);
+    const subCategoriesByCategory = useMemo(() => {
+        return initialProducts.reduce((acc, product) => {
+            if (!acc[product.category]) {
+                acc[product.category] = [];
+            }
+            if (!acc[product.category].includes(product.subCategory)) {
+                acc[product.category].push(product.subCategory);
+            }
+            return acc;
+        }, {} as Record<string, string[]>);
+    }, [initialProducts]);
+
+    const paginatedProducts = useMemo(() => {
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        return products.slice(startIndex, startIndex + itemsPerPage);
+    }, [products, currentPage, itemsPerPage]);
+
+    const totalPages = Math.ceil(products.length / itemsPerPage);
 
     const handleSave = () => {
-        if (!currentProduct) return;
+        if (!currentProduct || !currentProduct.name || !currentProduct.category || !currentProduct.subCategory) {
+            alert('Por favor completa todos los campos requeridos.');
+            return;
+        };
 
         if (currentProduct.id) {
             // Update existing product
@@ -71,6 +94,29 @@ export default function AdminProductsPage() {
             setProducts(products.filter(p => p.id !== productId));
         }
     }
+    
+    const handleCategoryChange = (value: string) => {
+        if (value === 'nueva-categoria') {
+          const newCategory = prompt('Introduce el nombre de la nueva categoría:');
+          if (newCategory) {
+            setCurrentProduct(prev => ({...prev, category: newCategory, subCategory: ''}));
+          }
+        } else {
+          setCurrentProduct(prev => ({...prev, category: value, subCategory: ''}));
+        }
+    }
+    
+    const handleSubCategoryChange = (value: string) => {
+        if (value === 'nueva-subcategoria') {
+            const newSubCategory = prompt('Introduce el nombre de la nueva subcategoría:');
+            if (newSubCategory) {
+                setCurrentProduct(prev => ({...prev, subCategory: newSubCategory}));
+            }
+        } else {
+            setCurrentProduct(prev => ({...prev, subCategory: value}));
+        }
+    }
+
 
     return (
       <div className="space-y-8">
@@ -96,7 +142,7 @@ export default function AdminProductsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {products.map((product) => (
+              {paginatedProducts.map((product) => (
                 <TableRow key={product.id}>
                   <TableCell className="font-medium">{product.name}</TableCell>
                   <TableCell>{product.category}</TableCell>
@@ -115,6 +161,20 @@ export default function AdminProductsPage() {
             </TableBody>
           </Table>
         </div>
+
+        <div className="flex items-center justify-between">
+            <div className="text-sm text-muted-foreground">
+                Página {currentPage} de {totalPages}
+            </div>
+            <div className="flex items-center gap-2">
+                <Button variant="outline" size="icon" onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>
+                    <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <Button variant="outline" size="icon" onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>
+                    <ChevronRight className="h-4 w-4" />
+                </Button>
+            </div>
+        </div>
         
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogContent className="sm:max-w-md">
@@ -128,31 +188,19 @@ export default function AdminProductsPage() {
                   <div className="grid gap-4 py-4">
                       <div className="grid grid-cols-4 items-center gap-4">
                           <Label htmlFor="name" className="text-right">Nombre</Label>
-                          <Input id="name" value={currentProduct?.name} onChange={(e) => setCurrentProduct({...currentProduct, name: e.target.value})} className="col-span-3" />
+                          <Input id="name" value={currentProduct?.name || ''} onChange={(e) => setCurrentProduct({...currentProduct, name: e.target.value})} className="col-span-3" />
                       </div>
                       <div className="grid grid-cols-4 items-start gap-4">
                           <Label htmlFor="description" className="text-right pt-2">Descripción</Label>
-                          <Textarea id="description" value={currentProduct?.description} onChange={(e) => setCurrentProduct({...currentProduct, description: e.target.value})} className="col-span-3" />
+                          <Textarea id="description" value={currentProduct?.description || ''} onChange={(e) => setCurrentProduct({...currentProduct, description: e.target.value})} className="col-span-3" />
                       </div>
                       <div className="grid grid-cols-4 items-center gap-4">
                           <Label htmlFor="price" className="text-right">Precio</Label>
-                          <Input id="price" type="number" value={currentProduct?.price} onChange={(e) => setCurrentProduct({...currentProduct, price: parseFloat(e.target.value)})} className="col-span-3" />
+                          <Input id="price" type="number" value={currentProduct?.price || 0} onChange={(e) => setCurrentProduct({...currentProduct, price: parseFloat(e.target.value) || 0})} className="col-span-3" />
                       </div>
                       <div className="grid grid-cols-4 items-center gap-4">
                           <Label htmlFor="category" className="text-right">Categoría</Label>
-                           <Select
-                              value={currentProduct?.category}
-                              onValueChange={(value) => {
-                                if (value === 'nueva-categoria') {
-                                  const newCategory = prompt('Introduce el nombre de la nueva categoría:');
-                                  if (newCategory) {
-                                    setCurrentProduct({...currentProduct, category: newCategory});
-                                  }
-                                } else {
-                                  setCurrentProduct({...currentProduct, category: value});
-                                }
-                              }}
-                            >
+                           <Select value={currentProduct?.category} onValueChange={handleCategoryChange}>
                               <SelectTrigger className="col-span-3">
                                 <SelectValue placeholder="Selecciona una categoría" />
                               </SelectTrigger>
@@ -164,25 +212,25 @@ export default function AdminProductsPage() {
                               </SelectContent>
                             </Select>
                       </div>
-                      <div className="grid grid-cols-4 items-center gap-4">
-                          <Label htmlFor="subCategory" className="text-right">Subcategoría</Label>
-                          <Input id="subCategory" value={currentProduct?.subCategory} onChange={(e) => setCurrentProduct({...currentProduct, subCategory: e.target.value})} className="col-span-3" />
-                      </div>
+                      {currentProduct?.category && (
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="subCategory" className="text-right">Subcategoría</Label>
+                            <Select value={currentProduct?.subCategory} onValueChange={handleSubCategoryChange}>
+                              <SelectTrigger className="col-span-3">
+                                <SelectValue placeholder="Selecciona una subcategoría" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {(subCategoriesByCategory[currentProduct.category] || []).map(sub => (
+                                  <SelectItem key={sub} value={sub}>{sub}</SelectItem>
+                                ))}
+                                <SelectItem value="nueva-subcategoria">Crear nueva subcategoría...</SelectItem>
+                              </SelectContent>
+                            </Select>
+                        </div>
+                      )}
                       <div className="grid grid-cols-4 items-center gap-4">
                           <Label htmlFor="imageId" className="text-right">ID de Imagen</Label>
-                          <Input id="imageId" placeholder="ej: deck-nebula" value={currentProduct?.imageId} onChange={(e) => setCurrentProduct({...currentProduct, imageId: e.target.value})} className="col-span-3" />
-                      </div>
-                      <div className="grid grid-cols-4 items-center gap-4">
-                          <Label htmlFor="imageUrl1" className="text-right">URL Imagen 1</Label>
-                          <Input id="imageUrl1" placeholder="https://..." className="col-span-3" />
-                      </div>
-                      <div className="grid grid-cols-4 items-center gap-4">
-                          <Label htmlFor="imageUrl2" className="text-right">URL Imagen 2</Label>
-                          <Input id="imageUrl2" placeholder="https://..." className="col-span-3" />
-                      </div>
-                       <div className="grid grid-cols-4 items-center gap-4">
-                          <Label htmlFor="imageUrl3" className="text-right">URL Imagen 3</Label>
-                          <Input id="imageUrl3" placeholder="https://..." className="col-span-3" />
+                          <Input id="imageId" placeholder="ej: deck-nebula" value={currentProduct?.imageId || ''} onChange={(e) => setCurrentProduct({...currentProduct, imageId: e.target.value})} className="col-span-3" />
                       </div>
                   </div>
                 </ScrollArea>

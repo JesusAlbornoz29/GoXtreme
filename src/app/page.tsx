@@ -36,7 +36,13 @@ export default function Home() {
   const decks = products.filter((p) => p.subCategory === 'Decks');
   const wheels = products.filter((p) => p.subCategory === 'Ruedas');
   const trucks = products.filter((p) => p.subCategory === 'Trucks');
-  const clothing = products.filter((p) => p.category === 'Ropa');
+  
+  const clothingAndShoes = useMemo(() => {
+    return products
+      .filter((p) => p.category === 'Ropa' || p.category === 'Calzados')
+      .sort(() => 0.5 - Math.random());
+  }, []);
+  
   const shoes = products.filter((p) => p.category === 'Calzados');
 
   return (
@@ -75,7 +81,7 @@ export default function Home() {
           <h2 className="text-3xl font-headline font-bold text-accent mb-6">
             Ropa
           </h2>
-          <ProductCarousel products={clothing} />
+          <ProductCarousel products={clothingAndShoes} />
         </div>
 
         <div>

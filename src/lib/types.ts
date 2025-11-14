@@ -9,6 +9,8 @@ export type Product = {
   videoUrl?: string;
   category: string;
   subCategory: string;
+  stock: number;
+  status: 'active' | 'paused';
 };
 
 export type CartItem = Product & {

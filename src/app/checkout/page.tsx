@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { updateProductStock } from '@/lib/data';
 
 const formSchema = z.object({
   name: z.string().min(2, 'El nombre debe tener al menos 2 caracteres.'),
@@ -48,6 +49,11 @@ export default function CheckoutPage() {
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     console.log('Formulario Enviado:', values);
+    
+    // Reduce stock
+    const itemsToUpdate = cartItems.map(item => ({ id: item.id, quantity: item.quantity }));
+    updateProductStock(itemsToUpdate);
+
     clearCart();
     router.push('/order-confirmation');
   }

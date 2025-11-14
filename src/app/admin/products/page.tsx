@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { products as initialProducts } from '@/lib/data';
 import type { Product } from '@/lib/types';
-import { PlusCircle, Edit, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, ChevronLeft, ChevronRight, CheckCircle, XCircle } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -28,6 +28,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Switch } from '@/components/ui/switch';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 const URUGUAY_VAT = 0.22;
 
@@ -98,6 +101,8 @@ export default function AdminProductsPage() {
                 ...productToSave,
                 id: `prod-${Date.now()}`,
                 imageUrls: productToSave.imageUrls || [],
+                status: productToSave.status || 'active',
+                stock: productToSave.stock || 0,
             } as Product;
             setProducts([newProduct, ...products]);
         }
@@ -114,7 +119,7 @@ export default function AdminProductsPage() {
     }
 
     const handleAddNew = () => {
-        setCurrentProduct({ name: '', description: '', price: 0, baseCost: 0, desiredProfit: 0, category: '', subCategory: '' , imageUrls: [''] });
+        setCurrentProduct({ name: '', description: '', price: 0, baseCost: 0, desiredProfit: 0, category: '', subCategory: '' , imageUrls: [''], stock: 0, status: 'active' });
         setIsDialogOpen(true);
     }
 
@@ -188,19 +193,29 @@ export default function AdminProductsPage() {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead>Estado</TableHead>
                 <TableHead>Nombre</TableHead>
                 <TableHead>Categoría</TableHead>
-                <TableHead>Subcategoría</TableHead>
+                <TableHead>Stock</TableHead>
                 <TableHead>Precio</TableHead>
                 <TableHead className="w-[120px]">Acciones</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {paginatedProducts.map((product) => (
-                <TableRow key={product.id}>
+                <TableRow key={product.id} className={cn(product.status === 'paused' && 'bg-muted/50')}>
+                  <TableCell>
+                    <Badge variant={product.status === 'active' ? 'secondary' : 'destructive'}>
+                      {product.status === 'active' ? 'Activo' : 'Pausado'}
+                    </Badge>
+                  </TableCell>
                   <TableCell className="font-medium">{product.name}</TableCell>
                   <TableCell>{product.category}</TableCell>
-                  <TableCell>{product.subCategory}</TableCell>
+                  <TableCell>
+                    <Badge variant={product.stock > 5 ? 'outline' : 'destructive'}>
+                      {product.stock}
+                    </Badge>
+                  </TableCell>
                   <TableCell>${product.price.toFixed(2)}</TableCell>
                   <TableCell className="flex gap-2">
                     <Button variant="outline" size="icon" onClick={() => handleEdit(product)}>
@@ -260,6 +275,14 @@ export default function AdminProductsPage() {
                           <Label htmlFor="price" className="text-right">Precio Final (IVA incl.)</Label>
                           <Input id="price" type="number" value={currentProduct?.price?.toFixed(2) || 0} readOnly className="col-span-3 bg-muted" />
                       </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="stock" className="text-right">Stock</Label>
+                            <Input id="stock" type="number" value={currentProduct?.stock || 0} onChange={(e) => setCurrentProduct({ ...currentProduct, stock: parseInt(e.target.value, 10) || 0 })} className="col-span-3" />
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="status" className="text-right">Publicado</Label>
+                            <Switch id="status" checked={currentProduct?.status === 'active'} onCheckedChange={(checked) => setCurrentProduct({ ...currentProduct, status: checked ? 'active' : 'paused' })} />
+                        </div>
                       <div className="grid grid-cols-4 items-center gap-4">
                           <Label htmlFor="category" className="text-right">Categoría</Label>
                            <Select value={isNewCategory ? 'nueva-categoria' : currentProduct?.category || ''} onValueChange={handleCategoryChange}>

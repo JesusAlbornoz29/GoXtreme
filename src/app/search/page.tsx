@@ -14,8 +14,9 @@ function SearchPageContent() {
   const [searchTerm, setSearchTerm] = useState(initialQuery);
 
   const filteredProducts = useMemo(() => {
-    if (!searchTerm) return [];
-    return products.filter((product) =>
+    const activeProducts = products.filter(p => p.status === 'active' && p.stock > 0);
+    if (!searchTerm) return activeProducts;
+    return activeProducts.filter((product) =>
       product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       product.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
       product.category.toLowerCase().includes(searchTerm.toLowerCase()) ||

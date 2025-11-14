@@ -10,6 +10,8 @@ import { HeroCarousel } from '@/components/hero-carousel';
 export default function Home() {
   const { viewingHistory } = useViewingHistory();
 
+  const activeProducts = useMemo(() => products.filter(p => p.status === 'active' && p.stock > 0), []);
+
   const mostViewedProducts = useMemo(() => {
     const productViewCounts = viewingHistory.reduce((acc, id) => {
       acc[id] = (acc[id] || 0) + 1;
@@ -21,27 +23,27 @@ export default function Home() {
     );
 
     let popularProducts: Product[] = sortedViewedIds
-      .map((id) => products.find((p) => p.id === id))
+      .map((id) => activeProducts.find((p) => p.id === id))
       .filter((p): p is Product => p !== undefined);
 
     if (popularProducts.length < 4) {
-      const otherProducts = products.filter(p => !sortedViewedIds.includes(p.id));
+      const otherProducts = activeProducts.filter(p => !sortedViewedIds.includes(p.id));
       popularProducts = [...popularProducts, ...otherProducts.slice(0, 4 - popularProducts.length)];
     }
     
     return popularProducts.slice(0, 4);
 
-  }, [viewingHistory]);
+  }, [viewingHistory, activeProducts]);
 
-  const decks = products.filter((p) => p.subCategory === 'Decks');
-  const wheels = products.filter((p) => p.subCategory === 'Ruedas');
-  const trucks = products.filter((p) => p.subCategory === 'Trucks');
+  const decks = activeProducts.filter((p) => p.subCategory === 'Decks');
+  const wheels = activeProducts.filter((p) => p.subCategory === 'Ruedas');
+  const trucks = activeProducts.filter((p) => p.subCategory === 'Trucks');
   
   const clothingAndShoes = useMemo(() => {
-    return products
+    return activeProducts
       .filter((p) => p.category === 'Ropa' || p.category === 'Calzados')
       .sort(() => 0.5 - Math.random());
-  }, []);
+  }, [activeProducts]);
 
   return (
     <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8">

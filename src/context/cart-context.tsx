@@ -24,12 +24,15 @@ function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case 'ADD_ITEM': {
       const item = action.payload;
+      if (item.stock <= 0) return state; // Do not add if out of stock
       const existingItem = state.cartItems.find((i) => i.id === item.id);
       if (existingItem) {
+        const newQuantity = existingItem.quantity + 1;
+        if (newQuantity > item.stock) return state; // Do not exceed stock
         return {
           ...state,
           cartItems: state.cartItems.map((i) =>
-            i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i
+            i.id === item.id ? { ...i, quantity: newQuantity } : i
           ),
         };
       }
@@ -45,17 +48,22 @@ function cartReducer(state: CartState, action: CartAction): CartState {
       };
     }
     case 'UPDATE_QUANTITY': {
-      if (action.payload.quantity <= 0) {
+      const { id, quantity } = action.payload;
+      if (quantity <= 0) {
         return {
           ...state,
-          cartItems: state.cartItems.filter((i) => i.id !== action.payload.id),
+          cartItems: state.cartItems.filter((i) => i.id !== id),
         };
       }
       return {
         ...state,
-        cartItems: state.cartItems.map((i) =>
-          i.id === action.payload.id ? { ...i, quantity: action.payload.quantity } : i
-        ),
+        cartItems: state.cartItems.map((i) => {
+            if (i.id === id) {
+              const newQuantity = Math.min(quantity, i.stock);
+              return { ...i, quantity: newQuantity };
+            }
+            return i;
+        }),
       };
     }
     case 'CLEAR_CART':
@@ -103,6 +111,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [state]);
 
   const addToCart = (product: Product) => {
+    const existingItem = state.cartItems.find(i => i.id === product.id);
+    const availableStock = product.stock - (existingItem?.quantity || 0);
+
+    if (availableStock <= 0) {
+        toast({
+            title: 'Sin Stock',
+            description: `No quedan más unidades de ${product.name}.`,
+            variant: 'destructive',
+        });
+        return;
+    }
+
     dispatch({ type: 'ADD_ITEM', payload: product });
     toast({
       title: 'Añadido al Carrito',
@@ -123,7 +143,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const updateQuantity = (id: string, quantity: number) => {
-    dispatch({ type: 'UPDATE_QUANTITY', payload: { id, quantity } });
+    const item = state.cartItems.find(i => i.id === id);
+    if(item && quantity > item.stock) {
+        toast({
+            title: 'Stock Superado',
+            description: `Solo quedan ${item.stock} unidades de ${item.name}.`,
+            variant: 'destructive',
+        });
+        dispatch({ type: 'UPDATE_QUANTITY', payload: { id, quantity: item.stock } });
+    } else {
+        dispatch({ type: 'UPDATE_QUANTITY', payload: { id, quantity } });
+    }
   };
 
   const clearCart = () => {

@@ -7,6 +7,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Button } from './ui/button';
 import { useCart } from '@/hooks/use-cart';
 import { motion } from 'framer-motion';
+import { Badge } from './ui/badge';
 
 type ProductCardProps = {
   product: Product;
@@ -25,7 +26,7 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <motion.div variants={cardVariants}>
       <Card className="h-full flex flex-col overflow-hidden group transition-all duration-300 hover:shadow-2xl hover:shadow-accent/10 hover:border-accent/50">
-        <CardHeader className="p-0">
+        <CardHeader className="p-0 relative">
           <Link href={`/${product.id}`} className="block overflow-hidden">
             <Image
               src={primaryImageUrl}
@@ -35,6 +36,9 @@ export function ProductCard({ product }: ProductCardProps) {
               className="w-full h-auto object-cover aspect-[3/4] transition-transform duration-500 ease-in-out group-hover:scale-105"
             />
           </Link>
+          {product.stock > 0 && product.stock <= 5 && (
+            <Badge variant="destructive" className="absolute top-2 right-2">¡Últimas unidades!</Badge>
+          )}
         </CardHeader>
         <CardContent className="p-4 flex-grow">
           <CardTitle className="font-headline text-2xl mb-2">

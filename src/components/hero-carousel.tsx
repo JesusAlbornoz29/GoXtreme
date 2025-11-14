@@ -43,15 +43,16 @@ const heroItems = [
 
 export function HeroCarousel() {
   const plugin = React.useRef(
-    Autoplay({ delay: 5000, stopOnInteraction: true })
+    Autoplay({ delay: 5000, stopOnInteraction: false })
   );
 
   return (
     <Carousel
+      opts={{ loop: true }}
       plugins={[plugin.current]}
       className="w-full"
       onMouseEnter={plugin.current.stop}
-      onMouseLeave={plugin.current.reset}
+      onMouseLeave={plugin.current.play}
     >
       <CarouselContent>
         {heroItems.map((item) => {

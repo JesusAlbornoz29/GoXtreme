@@ -41,20 +41,26 @@ const SkateboardingIcon = (props: React.SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
-const categories = [...new Set(products.map((p) => p.category))];
-const subCategoriesByCategory = categories.reduce(
-  (acc, category) => {
-    acc[category] = [
-      ...new Set(
-        products
-          .filter((p) => p.category === category)
-          .map((p) => p.subCategory)
-      ),
-    ];
-    return acc;
-  },
-  {} as Record<string, string[]>
-);
+const allCategories = [...new Set(products.map((p) => p.category))];
+const mainCategories = ['Skateboards', 'Ropa', 'Accesorios', 'Niños'];
+
+const subCategoriesByCategory = allCategories.reduce(
+    (acc, category) => {
+      acc[category] = [
+        ...new Set(
+          products
+            .filter((p) => p.category === category)
+            .map((p) => p.subCategory)
+        ),
+      ];
+      return acc;
+    },
+    {} as Record<string, string[]>
+  );
+  
+  // Custom grouping
+  subCategoriesByCategory['Ropa'] = [...(subCategoriesByCategory['Ropa'] || []), ...(subCategoriesByCategory['Calzados'] || [])];
+  subCategoriesByCategory['Accesorios'] = [...(subCategoriesByCategory['Accesorios'] || []), ...(subCategoriesByCategory['Protecciones'] || [])];
 
 export function Header() {
   const { cartCount } = useCart();
@@ -81,7 +87,7 @@ export function Header() {
           >
             Home
           </Link>
-          {categories.map((category) => (
+          {mainCategories.map((category) => (
             <DropdownMenu key={category}>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -167,7 +173,7 @@ export function Header() {
                   >
                     Home
                   </Link>
-                  {categories.map((category) => (
+                  {mainCategories.map((category) => (
                     <div key={category}>
                       <h3 className="font-bold text-muted-foreground mb-2 mt-4">
                         {category}

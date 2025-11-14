@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo }from "react";
+import { useState, useMemo } from "react";
 import {
     Table,
     TableBody,
@@ -14,75 +14,89 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Order } from "@/lib/types";
-import { products } from "@/lib/data";
-
-const mockOrders: Order[] = [
-  {
-    id: "ORD001",
-    userId: "user-1",
-    customerName: "John Doe",
-    orderDate: "2023-10-26T10:00:00Z",
-    totalAmount: 124.99,
-    status: "Enviado",
-    items: [
-        { ...products[0], quantity: 1, videoUrl: products[0].videoUrl || '' },
-        { ...products[3], quantity: 1, videoUrl: products[3].videoUrl || '' },
-    ]
-  },
-  {
-    id: "ORD002",
-    userId: "user-2",
-    customerName: "Jane Smith",
-    orderDate: "2023-10-25T11:30:00Z",
-    totalAmount: 80.00,
-    status: "Procesando",
-    items: [
-        { ...products[6], quantity: 1, videoUrl: products[6].videoUrl || '' },
-    ]
-  },
-  {
-    id: "ORD003",
-    userId: "user-3",
-    customerName: "Mike Johnson",
-    orderDate: "2023-10-25T14:00:00Z",
-    totalAmount: 25.00,
-    status: "Entregado",
-    items: [
-        { ...products[7], quantity: 1, videoUrl: products[7].videoUrl || '' },
-    ]
-  },
-  {
-    id: "ORD004",
-    userId: "user-4",
-    customerName: "Emily White",
-    orderDate: "2023-10-24T09:00:00Z",
-    totalAmount: 59.99,
-    status: "Enviado",
-    items: [
-        { ...products[1], quantity: 1, videoUrl: products[1].videoUrl || '' },
-    ]
-  },
-   {
-    id: "ORD005",
-    userId: "user-5",
-    customerName: "Chris Green",
-    orderDate: "2023-10-23T16:45:00Z",
-    totalAmount: 140.00,
-    status: "Cancelado",
-    items: [
-        { ...products[5], quantity: 1, videoUrl: products[5].videoUrl || '' },
-        { ...products[4], quantity: 1, videoUrl: products[4].videoUrl || '' },
-    ]
-  },
-]
-
-
-type SortKey = keyof Omit<Order, 'items' | 'userId'>;
+import { Order, Product } from "@/lib/types";
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdminOrdersPage() {
-    const [orders, setOrders] = useState<Order[]>(mockOrders);
+    const firestore = useFirestore();
+    const productsQuery = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
+    const { data: products, isLoading: isLoadingProducts } = useCollection<Product>(productsQuery);
+    
+    const mockOrders: Order[] = useMemo(() => {
+        if (!products || products.length < 8) return [];
+        return [
+          {
+            id: "ORD001",
+            userId: "user-1",
+            customerName: "John Doe",
+            orderDate: "2023-10-26T10:00:00Z",
+            totalAmount: products[0].price + products[3].price,
+            status: "Enviado",
+            items: [
+                { ...products[0], quantity: 1 },
+                { ...products[3], quantity: 1 },
+            ]
+          },
+          {
+            id: "ORD002",
+            userId: "user-2",
+            customerName: "Jane Smith",
+            orderDate: "2023-10-25T11:30:00Z",
+            totalAmount: products[6].price,
+            status: "Procesando",
+            items: [
+                { ...products[6], quantity: 1 },
+            ]
+          },
+          {
+            id: "ORD003",
+            userId: "user-3",
+            customerName: "Mike Johnson",
+            orderDate: "2023-10-25T14:00:00Z",
+            totalAmount: products[7].price,
+            status: "Entregado",
+            items: [
+                { ...products[7], quantity: 1 },
+            ]
+          },
+          {
+            id: "ORD004",
+            userId: "user-4",
+            customerName: "Emily White",
+            orderDate: "2023-10-24T09:00:00Z",
+            totalAmount: products[1].price,
+            status: "Enviado",
+            items: [
+                { ...products[1], quantity: 1 },
+            ]
+          },
+           {
+            id: "ORD005",
+            userId: "user-5",
+            customerName: "Chris Green",
+            orderDate: "2023-10-23T16:45:00Z",
+            totalAmount: products[5].price + products[4].price,
+            status: "Cancelado",
+            items: [
+                { ...products[5], quantity: 1 },
+                { ...products[4], quantity: 1 },
+            ]
+          },
+        ]
+    }, [products]);
+
+
+    const [orders, setOrders] = useState<Order[]>([]);
     const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: 'ascending' | 'descending' } | null>(null);
+    
+    useMemo(() => {
+        setOrders(mockOrders);
+    }, [mockOrders]);
+
+
+    type SortKey = keyof Omit<Order, 'items' | 'userId'>;
 
     const sortedOrders = useMemo(() => {
         let sortableItems = [...orders];
@@ -185,7 +199,15 @@ export default function AdminOrdersPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {sortedOrders.map((order) => (
+              {isLoadingProducts ? (
+                [...Array(5)].map((_, i) => (
+                    <TableRow key={i}>
+                        <TableCell colSpan={5}>
+                            <Skeleton className="h-8 w-full"/>
+                        </TableCell>
+                    </TableRow>
+                ))
+              ) : sortedOrders.map((order) => (
                 <TableRow key={order.id}>
                   <TableCell className="font-medium">{order.id}</TableCell>
                   <TableCell>{order.customerName}</TableCell>
@@ -209,3 +231,5 @@ export default function AdminOrdersPage() {
       </div>
     )
   }
+
+    

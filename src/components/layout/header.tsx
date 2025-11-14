@@ -13,14 +13,12 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { products } from '@/lib/data';
-import { useUser, useAuth, useFirestore, useMemoFirebase } from '@/firebase';
-import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import { useUser, useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { doc } from 'firebase/firestore';
-import { useDoc } from '@/firebase/firestore/use-doc';
 
 const SkateboardingIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -74,24 +72,8 @@ export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
-  const firestore = useFirestore();
-
-  const userDocRef = useMemoFirebase(() => {
-    if (!user || !firestore) return null;
-    return doc(firestore, 'users', user.uid);
-  }, [user, firestore]);
   
-  const { data: userData } = useDoc<{isAdmin?: boolean}>(userDocRef);
-
-  const handleGoogleSignIn = async () => {
-    if (!auth) return;
-    const provider = new GoogleAuthProvider();
-    try {
-      await signInWithPopup(auth, provider);
-    } catch (error) {
-      console.error("Error al iniciar sesión con Google: ", error);
-    }
-  };
+  const isAdmin = user?.email === 'alfredojesus.albornoz@gmail.com';
 
   const handleSignOut = async () => {
     if (!auth) return;
@@ -126,7 +108,7 @@ export function Header() {
               </div>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            {userData?.isAdmin && (
+            {isAdmin && (
               <DropdownMenuItem asChild>
                 <Link href="/admin/orders">Admin</Link>
               </DropdownMenuItem>

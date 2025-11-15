@@ -42,7 +42,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
       }
       return {
         ...state,
-        cartItems: [...state.cartItems, { ...item, quantity: 1, price, imageUrls: item.imageUrls || [] }],
+        cartItems: [...state.cartItems, { ...item, quantity: 1, price, imageUrl: item.imageUrl || [] }],
       };
     }
     case 'REMOVE_ITEM': {

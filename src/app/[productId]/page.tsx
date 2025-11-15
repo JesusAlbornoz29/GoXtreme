@@ -79,7 +79,7 @@ export default function ProductDetailPage() {
     notFound();
   }
 
-  const hasImages = product.imageUrls && product.imageUrls.length > 0;
+  const hasImages = product.imageUrl && product.imageUrl.length > 0;
   const hasVideo = product.videoUrl;
 
   const getYouTubeEmbedUrl = (url: string) => {
@@ -106,7 +106,7 @@ export default function ProductDetailPage() {
           {hasImages ? (
             <Carousel setApi={setApi} className="w-full">
               <CarouselContent>
-                {product.imageUrls.map((url, index) => (
+                {product.imageUrl.map((url, index) => (
                   <CarouselItem key={index}>
                      <div className="aspect-[3/4] relative">
                         <Image

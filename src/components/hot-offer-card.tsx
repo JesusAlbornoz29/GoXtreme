@@ -30,7 +30,7 @@ export function HotOfferCard({ product }: HotOfferCardProps) {
     visible: { y: 0, opacity: 1 },
   };
 
-  const primaryImageUrl = product.imageUrls?.[0] ?? `https://picsum.photos/seed/${product.id}/600/800`;
+  const primaryImageUrl = product.imageUrl?.[0] ?? `https://picsum.photos/seed/${product.id}/600/800`;
   
   const isTimedSale = product.hotOfferUntil && new Date(product.hotOfferUntil) > new Date() && product.salePrice;
   const isLowStock = product.stock > 0 && product.stock <= 5;
@@ -90,5 +90,3 @@ export function HotOfferCard({ product }: HotOfferCardProps) {
     </motion.div>
   );
 }
-
-    

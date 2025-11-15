@@ -1,6 +1,9 @@
 import { collection, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, Timestamp } from 'firebase/firestore';
-import { firestore } from '@/firebase/init'; // Assuming you have an initialized firestore instance
+import { initializeFirebase } from '@/firebase'; 
 import type { Product, Store, Spot, SkateEvent } from './types';
+
+// Assuming initializeFirebase is called and returns the firestore instance correctly.
+const { firestore } = initializeFirebase();
 
 // The local data is now only for seeding purposes
 const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
@@ -11,7 +14,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 65.0,
     baseCost: 30.0,
     desiredProfit: 23.11,
-    imageUrls: ['https://images.unsplash.com/photo-1761069234574-202d63c52ef2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxza2F0ZWJvYXJkJTIwc3BhY2V8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1761069234574-202d63c52ef2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxza2F0ZWJvYXJkJTIwc3BhY2V8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Skateboards',
     subCategory: 'Decks',
     stock: 15,
@@ -24,7 +27,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 59.99,
     baseCost: 28.0,
     desiredProfit: 21.14,
-    imageUrls: ['https://images.unsplash.com/photo-1727501201006-39e28cfc16fb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2F0ZWJvYXJkJTIwZ3JhZmZpdGl8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1727501201006-39e28cfc16fb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2F0ZWJvYXJkJTIwZ3JhZmZpdGl8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Skateboards',
     subCategory: 'Decks',
     stock: 20,
@@ -37,7 +40,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 75.0,
     baseCost: 35.0,
     desiredProfit: 26.48,
-    imageUrls: ['https://images.unsplash.com/photo-1615225502559-842cbc296205?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxsb25nYm9hcmQlMjB3b29kfGVufDB8fHx8MTc2MzE1NTE2MHww&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1615225502559-842cbc296205?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxsb25nYm9hcmQlMjB3b29kfGVufDB8fHx8MTc2MzE1NTE2MHww&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Skateboards',
     subCategory: 'Decks',
     stock: 10,
@@ -51,7 +54,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     salePrice: 29.99,
     baseCost: 15.0,
     desiredProfit: 13.61,
-    imageUrls: ['https://images.unsplash.com/photo-1761772913892-16e3a7f67ed6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxza2F0ZWJvYXJkJTIwd2hlZWxzfGVufDB8fHx8MTc2MzE1NTE2MHww&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1761772913892-16e3a7f67ed6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxza2F0ZWJvYXJkJTIwd2hlZWxzfGVufDB8fHx8MTc2MzE1NTE2MHww&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Skateboards',
     subCategory: 'Ruedas',
     stock: 30,
@@ -64,7 +67,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 40.0,
     baseCost: 18.0,
     desiredProfit: 14.75,
-    imageUrls: ['https://images.unsplash.com/photo-1588192821314-9564419477c4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxsb25nYm9hcmQlMjB3aGVlbHN8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1588192821314-9564419477c4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxsb25nYm9hcmQlMjB3aGVlbHN8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Skateboards',
     subCategory: 'Ruedas',
     stock: 25,
@@ -77,7 +80,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 80.0,
     baseCost: 40.0,
     desiredProfit: 25.57,
-    imageUrls: ['https://images.unsplash.com/photo-1579100572316-67a895fb8fec?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxza2F0ZWJvYXJkJTIwdHJ1Y2t8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1579100572316-67a895fb8fec?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxza2F0ZWJvYXJkJTIwdHJ1Y2t8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Skateboards',
     subCategory: 'Trucks',
     stock: 12,
@@ -90,7 +93,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 50.0,
     baseCost: 25.0,
     desiredProfit: 15.9,
-    imageUrls: ['https://images.unsplash.com/photo-1557266454-9be2926ea971?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxza2F0ZWJvYXJkJTIwcGFydHN8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1557266454-9be2926ea971?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxza2F0ZWJvYXJkJTIwcGFydHN8ZW58MHx8fHwxNzYzMTU1MTYwfDA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Skateboards',
     subCategory: 'Trucks',
     stock: 0,
@@ -103,7 +106,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 25.0,
     baseCost: 10.0,
     desiredProfit: 10.49,
-    imageUrls: ['https://images.unsplash.com/photo-1683308743837-e6ba8cdeb60a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxiZWFyaW5ncyUyMG1ldGFsfGVufDB8fHx8MTc2MzE1NTE2MHww&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1683308743837-e6ba8cdeb60a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxiZWFyaW5ncyUyMG1ldGFsfGVufDB8fHx8MTc2MzE1NTE2MHww&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Accesorios',
     subCategory: 'Rulemanes',
     stock: 50,
@@ -116,7 +119,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 15.0,
     baseCost: 5.0,
     desiredProfit: 7.3,
-    imageUrls: ['https://images.unsplash.com/photo-1632757254102-da9db045b98a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxncmlwdGFwZSUyMHNrYXRlYm9hcmR8ZW58MHx8fHwxNzYzMTU1NTEzfDA&ixlib-rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1632757254102-da9db045b98a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxncmlwdGFwZSUyMHNrYXRlYm9hcmR8ZW58MHx8fHwxNzYzMTU1NTEzfDA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Accesorios',
     subCategory: 'Lija',
     stock: 40,
@@ -129,7 +132,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 5.0,
     baseCost: 1.0,
     desiredProfit: 3.1,
-    imageUrls: ['https://images.unsplash.com/photo-1638502230589-a20908215540?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxza2F0ZWJvYXJkJTIwaGFyZHdhcmV8ZW58MHx8fHwxNzYzMTU1NTEzfDA&ixlib-rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1638502230589-a20908215540?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxza2F0ZWJvYXJkJTIwaGFyZHdhcmV8ZW58MHx8fHwxNzYzMTU1NTEzfDA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Accesorios',
     subCategory: 'Tornillos',
     stock: 100,
@@ -142,7 +145,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 20.0,
     baseCost: 8.0,
     desiredProfit: 8.36,
-    imageUrls: ['https://images.unsplash.com/photo-1666602707815-dad6d842f03b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2F0ZWJvYXJkJTIwdG9vbHxlbnwwfHx8fDE3NjMxNTU1MTN8MA&ixlib-rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1666602707815-dad6d842f03b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2F0ZWJvYXJkJTIwdG9vbHxlbnwwfHx8fDE3NjMxNTU1MTN8MA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Accesorios',
     subCategory: 'Herramientas',
     stock: 30,
@@ -155,7 +158,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 12.0,
     baseCost: 4.0,
     desiredProfit: 5.84,
-    imageUrls: ['https://images.unsplash.com/photo-1598545344458-9051d118856d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxza2F0ZWJvYXJkJTIwYnVzaGluZ3N8ZW58MHx8fHwxNzYzMTU1NTEzfDA&ixlib-rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1598545344458-9051d118856d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxza2F0ZWJvYXJkJTIwYnVzaGluZ3N8ZW58MHx8fHwxNzYzMTU1NTEzfDA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Skateboards',
     subCategory: 'Bujes',
     stock: 50,
@@ -168,7 +171,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 45.0,
     baseCost: 20.0,
     desiredProfit: 16.89,
-    imageUrls: ['https://images.unsplash.com/photo-1589978432146-4eaa79f5ea31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2F0ZSUyMGhvb2RpZXxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1589978432146-4eaa79f5ea31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2F0ZSUyMGhvb2RpZXxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Ropa',
     subCategory: 'Buzos',
     stock: 25,
@@ -181,7 +184,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 22.0,
     baseCost: 8.0,
     desiredProfit: 10.03,
-    imageUrls: ['https://images.unsplash.com/photo-1683115765456-6f087826bd26?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxza2F0ZSUyMGNhcHxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib-rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1683115765456-6f087826bd26?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxza2F0ZSUyMGNhcHxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Ropa',
     subCategory: 'Gorros',
     stock: 35,
@@ -194,7 +197,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 55.0,
     baseCost: 25.0,
     desiredProfit: 20.1,
-    imageUrls: ['https://images.unsplash.com/photo-1602517904087-9f801e5a648d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxza2F0ZSUyMHBhbnRzfGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib-rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1602517904087-9f801e5a648d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxza2F0ZSUyMHBhbnRzfGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Ropa',
     subCategory: 'Pantalones',
     stock: 20,
@@ -207,7 +210,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 40.0,
     baseCost: 18.0,
     desiredProfit: 14.75,
-    imageUrls: ['https://images.unsplash.com/photo-1644785968593-f7a279c51a26?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxza2F0ZSUyMHNob3J0c3xlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib-rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1644785968593-f7a279c51a26?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxza2F0ZSUyMHNob3J0c3xlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Ropa',
     subCategory: 'Shorts',
     stock: 15,
@@ -220,7 +223,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 12.0,
     baseCost: 4.0,
     desiredProfit: 5.84,
-    imageUrls: ['https://images.unsplash.com/photo-1565058534214-93bee6c0c7b1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxza2F0ZSUyMHNvY2tzfGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib-rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1565058534214-93bee6c0c7b1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxza2F0ZSUyMHNvY2tzfGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Ropa',
     subCategory: 'Medias',
     stock: 60,
@@ -233,7 +236,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 70.0,
     baseCost: 32.0,
     desiredProfit: 25.41,
-    imageUrls: ['https://images.unsplash.com/photo-1585665843505-87326133a7a9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxza2F0ZSUyMHNob2VzfGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1585665843505-87326133a7a9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxza2F0ZSUyMHNob2VzfGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Calzados',
     subCategory: 'Zapatillas',
     stock: 18,
@@ -246,7 +249,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 50.0,
     baseCost: 22.0,
     desiredProfit: 18.93,
-    imageUrls: ['https://images.unsplash.com/photo-1647269600917-6e505fdc6bd0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2F0ZSUyMGhlbG1ldHxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1647269600917-6e505fdc6bd0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2F0ZSUyMGhlbG1ldHxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Protecciones',
     subCategory: 'Cascos',
     stock: 22,
@@ -259,7 +262,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 25.0,
     baseCost: 10.0,
     desiredProfit: 10.49,
-    imageUrls: ['https://images.unsplash.com/photo-1652354989460-ecccd5644412?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxlbGJvdyUyMHBhZHN8ZW58MHx8fHwxNzYzMTU2MzU4fDA&ixlib-rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1652354989460-ecccd5644412?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxlbGJvdyUyMHBhZHN8ZW58MHx8fHwxNzYzMTU2MzU4fDA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Protecciones',
     subCategory: 'Coderas',
     stock: 15,
@@ -272,7 +275,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 30.0,
     baseCost: 12.0,
     desiredProfit: 12.62,
-    imageUrls: ['https://images.unsplash.com/photo-1561541262-9906ede3d338?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxrbmVlJTIwcGFkc3xlbnwwfHx8fDE3NjMwNTA5NzV8MA&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1561541262-9906ede3d338?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxrbmVlJTIwcGFkc3xlbnwwfHx8fDE3NjMwNTA5NzV8MA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Protecciones',
     subCategory: 'Rodilleras',
     stock: 17,
@@ -285,7 +288,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 60.0,
     baseCost: 28.0,
     desiredProfit: 21.14,
-    imageUrls: ['https://images.unsplash.com/photo-1746711781927-ad8f77b43939?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwcm90ZWN0aXZlJTIwZ2VhcnxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1746711781927-ad8f77b43939?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwcm90ZWN0aXZlJTIwZ2VhcnxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Protecciones',
     subCategory: 'Kit Completo',
     stock: 10,
@@ -298,7 +301,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 49.99,
     baseCost: 24.0,
     desiredProfit: 16.96,
-    imageUrls: ['https://images.unsplash.com/photo-1675163918119-fd3e38feaea2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxraWRzJTIwc2thdGVib2FyZHxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1675163918119-fd3e38feaea2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxraWRzJTIwc2thdGVib2FyZHxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Niños',
     subCategory: 'Skateboards para Niños',
     stock: 8,
@@ -311,7 +314,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     price: 40.0,
     baseCost: 18.0,
     desiredProfit: 14.75,
-    imageUrls: ['https://images.unsplash.com/photo-1606301267109-4c3fa7d41615?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxraWRzJTIwaGVsbWV0fGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib-rb-4.1.0&q=80&w=1080'],
+    imageUrl: ['https://images.unsplash.com/photo-1606301267109-4c3fa7d41615?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxraWRzJTIwaGVsbWV0fGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Niños',
     subCategory: 'Cascos para Niños',
     stock: 12,
@@ -469,13 +472,19 @@ export async function findProduct(id?: string): Promise<Product | undefined> {
 }
 
 export async function updateProduct(id: string, updatedData: Partial<Product>): Promise<Product | null> {
-  const docRef = doc(firestore, 'products', id);
-  await setDoc(docRef, updatedData, { merge: true });
-  const updatedDoc = await getDoc(docRef);
-  if (updatedDoc.exists()) {
+    const productToSave: any = { ...updatedData };
+    if (productToSave.hotOfferUntil && typeof productToSave.hotOfferUntil === 'string') {
+        productToSave.hotOfferUntil = Timestamp.fromDate(new Date(productToSave.hotOfferUntil));
+    }
+  
+    const docRef = doc(firestore, 'products', id);
+    await setDoc(docRef, productToSave, { merge: true });
+  
+    const updatedDoc = await getDoc(docRef);
+    if (updatedDoc.exists()) {
       return { id: updatedDoc.id, ...updatedDoc.data() } as Product;
-  }
-  return null;
+    }
+    return null;
 }
 
 export async function deleteProduct(id: string): Promise<void> {

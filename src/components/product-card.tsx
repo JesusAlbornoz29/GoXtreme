@@ -21,7 +21,7 @@ export function ProductCard({ product }: ProductCardProps) {
     visible: { y: 0, opacity: 1 },
   };
 
-  const primaryImageUrl = product.imageUrls?.[0] ?? `https://picsum.photos/seed/${product.id}/600/800`;
+  const primaryImageUrl = product.imageUrl?.[0] ?? `https://picsum.photos/seed/${product.id}/600/800`;
   const isHotSale = product.salePrice && product.hotOfferUntil && new Date(product.hotOfferUntil) > new Date();
   const displayPrice = isHotSale ? product.salePrice! : product.price;
 

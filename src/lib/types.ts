@@ -8,7 +8,7 @@ export type Product = {
   desiredProfit: number;
   price: number;
   salePrice?: number;
-  imageUrls: string[];
+  imageUrl: string[];
   videoUrl?: string;
   category: string;
   subCategory: string;

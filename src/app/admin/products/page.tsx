@@ -100,7 +100,7 @@ export default function AdminProductsPage() {
             productToSave.subCategory = newSubCategoryName;
         }
     
-        if (!productToSave.name || !productToSave.category || !productToSave.subCategory || !productToSave.imageUrls || productToSave.imageUrls.length === 0 || productToSave.imageUrls[0] === '') {
+        if (!productToSave.name || !productToSave.category || !productToSave.subCategory || !productToSave.imageUrl || productToSave.imageUrl.length === 0 || productToSave.imageUrl[0] === '') {
             alert('Por favor completa todos los campos requeridos, incluyendo al menos una URL de imagen.');
             return;
         }
@@ -133,7 +133,7 @@ export default function AdminProductsPage() {
     }
 
     const handleAddNew = () => {
-        setCurrentProduct({ name: '', description: '', price: 0, baseCost: 0, desiredProfit: 0, category: '', subCategory: '' , imageUrls: [''], stock: 0, status: 'active' });
+        setCurrentProduct({ name: '', description: '', price: 0, baseCost: 0, desiredProfit: 0, category: '', subCategory: '' , imageUrl: [''], stock: 0, status: 'active' });
         setIsDialogOpen(true);
     }
 
@@ -172,15 +172,15 @@ export default function AdminProductsPage() {
     }
 
     const handleImageUrlChange = (index: number, value: string) => {
-        const newImageUrls = [...(currentProduct?.imageUrls || [])];
+        const newImageUrls = [...(currentProduct?.imageUrl || [])];
         newImageUrls[index] = value;
-        setCurrentProduct({ ...currentProduct, imageUrls: newImageUrls });
+        setCurrentProduct({ ...currentProduct, imageUrl: newImageUrls });
     };
 
     const addImageUrlField = () => {
         setCurrentProduct({
             ...currentProduct,
-            imageUrls: [...(currentProduct?.imageUrls || []), ''],
+            imageUrl: [...(currentProduct?.imageUrl || []), ''],
         });
     };
 
@@ -413,7 +413,7 @@ export default function AdminProductsPage() {
                         <div className="grid grid-cols-4 items-start gap-4">
                             <Label className="text-right pt-2">URLs de Imagen</Label>
                             <div className="col-span-3 space-y-2">
-                                {(currentProduct?.imageUrls || ['']).map((url, index) => (
+                                {(currentProduct?.imageUrl || ['']).map((url, index) => (
                                     <Input
                                         key={index}
                                         placeholder={`URL de Imagen ${index + 1}`}

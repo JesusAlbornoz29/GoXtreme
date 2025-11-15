@@ -1,5 +1,3 @@
-import type { Timestamp } from 'firebase/firestore';
-
 export type Product = {
   id: string;
   name: string;
@@ -14,7 +12,7 @@ export type Product = {
   subCategory: string;
   stock: number;
   status: 'active' | 'paused';
-  hotOfferUntil?: Timestamp;
+  hotOfferUntil?: string;
 };
 
 export type CartItem = Product & {

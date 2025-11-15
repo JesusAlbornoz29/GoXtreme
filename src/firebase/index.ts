@@ -1,10 +1,9 @@
 'use client';
 
 import { firebaseConfig } from '@/firebase/config';
-import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth, connectAuthEmulator } from 'firebase/auth';
-import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
-import { seedDatabase } from '@/lib/data';
+import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
+import { getAuth, connectAuthEmulator, type Auth } from 'firebase/auth';
+import { getFirestore, connectFirestoreEmulator, type Firestore } from 'firebase/firestore';
 
 function initializeFirebaseServices() {
   const isConfigured = getApps().length > 0;
@@ -18,8 +17,6 @@ function initializeFirebaseServices() {
     if (!(firestore as any)._settings.host) {
         connectFirestoreEmulator(firestore, 'localhost', 8080);
         connectAuthEmulator(auth, 'http://localhost:9099');
-        // Seed database on first load in dev
-        seedDatabase().catch(console.error);
     }
   }
   

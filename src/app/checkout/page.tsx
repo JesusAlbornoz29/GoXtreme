@@ -10,8 +10,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { doc, runTransaction, getFirestore } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
 
 const formSchema = z.object({
   name: z.string().min(2, 'El nombre debe tener al menos 2 caracteres.'),
@@ -27,7 +25,6 @@ const formSchema = z.object({
 export default function CheckoutPage() {
   const { cartItems, cartTotal, clearCart } = useCart();
   const router = useRouter();
-  const firestore = useFirestore();
 
   useEffect(() => {
     if (cartItems.length === 0) {
@@ -52,39 +49,13 @@ export default function CheckoutPage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     console.log('Formulario Enviado:', values);
     
-    try {
-      await runTransaction(firestore, async (transaction) => {
-        for (const item of cartItems) {
-          const productRef = doc(firestore, 'products', item.id);
-          const productDoc = await transaction.get(productRef);
+    // Aquí iría la lógica para procesar el pago con una pasarela real
+    // y para guardar la orden en la base de datos.
+    // Por ahora, simulamos un éxito y limpiamos el carrito.
 
-          if (!productDoc.exists()) {
-            throw new Error(`Producto ${item.name} no encontrado.`);
-          }
-
-          const newStock = productDoc.data().stock - item.quantity;
-          if (newStock < 0) {
-            throw new Error(`Stock insuficiente para ${item.name}.`);
-          }
-
-          const updateData: { stock: number, status?: 'paused' } = { stock: newStock };
-          if (newStock === 0) {
-            updateData.status = 'paused';
-          }
-          
-          transaction.update(productRef, updateData);
-        }
-      });
-
-      console.log('Stock actualizado correctamente.');
-      clearCart();
-      router.push('/order-confirmation');
-
-    } catch (e) {
-      console.error("Error en la transacción de la orden: ", e);
-      alert("Hubo un error al procesar tu pedido. Por favor, inténtalo de nuevo.");
-      // Aquí podrías mostrar un toast de error
-    }
+    alert("¡Pedido realizado con éxito! (simulación)");
+    clearCart();
+    router.push('/order-confirmation');
   }
   
   if (cartItems.length === 0) {

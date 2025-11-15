@@ -10,7 +10,7 @@ import {
     TableRow,
   } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { updateProduct, deleteProduct, getProducts } from '@/lib/data';
+import { getProducts, updateProduct, deleteProduct } from '@/lib/data';
 import type { Product } from '@/lib/types';
 import { PlusCircle, Edit, Trash2, ChevronLeft, ChevronRight, Zap, Timer } from 'lucide-react';
 import {
@@ -30,19 +30,14 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { useRouter } from 'next/navigation';
 import { CountdownTimer } from '@/components/countdown-timer';
-import { useCollection, useMemoFirebase } from '@/firebase';
-import { collection, Timestamp } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const URUGUAY_VAT = 0.22;
 
 export default function AdminProductsPage() {
-    const firestore = useFirestore();
-    const productsQuery = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
-    const { data: products, isLoading, error } = useCollection<Product>(productsQuery);
+    const [products, setProducts] = useState<Product[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
 
     const [currentProduct, setCurrentProduct] = useState<Partial<Product> | null>(null);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -55,7 +50,15 @@ export default function AdminProductsPage() {
     const [isNewSubCategory, setIsNewSubCategory] = useState(false);
     const [newSubCategoryName, setNewSubCategoryName] = useState('');
 
-    const router = useRouter();
+    useEffect(() => {
+        async function loadProducts() {
+            setIsLoading(true);
+            const fetchedProducts = await getProducts();
+            setProducts(fetchedProducts);
+            setIsLoading(false);
+        }
+        loadProducts();
+    }, []);
 
 
     useEffect(() => {
@@ -67,10 +70,10 @@ export default function AdminProductsPage() {
         }
     }, [currentProduct?.baseCost, currentProduct?.desiredProfit, currentProduct?.salePrice]);
 
-    const categories = useMemo(() => [...new Set(products?.map(p => p.category) || [])], [products]);
+    const categories = useMemo(() => [...new Set(products.map(p => p.category) || [])], [products]);
     
     const subCategoriesByCategory = useMemo(() => {
-        return products?.reduce((acc, product) => {
+        return products.reduce((acc, product) => {
             if (!product.category || !product.subCategory) return acc;
             if (!acc[product.category]) {
                 acc[product.category] = [];
@@ -83,7 +86,6 @@ export default function AdminProductsPage() {
     }, [products]);
 
     const paginatedProducts = useMemo(() => {
-        if (!products) return [];
         const startIndex = (currentPage - 1) * itemsPerPage;
         return products.slice(startIndex, startIndex + itemsPerPage);
     }, [products, currentPage, itemsPerPage]);
@@ -111,16 +113,19 @@ export default function AdminProductsPage() {
         }
 
         const id = productToSave.id || `prod-${Date.now()}`;
-        
-        // Convert ISO string back to Timestamp if it is a string
-        if (typeof productToSave.hotOfferUntil === 'string') {
-          productToSave.hotOfferUntil = Timestamp.fromDate(new Date(productToSave.hotOfferUntil));
-        }
+        const updated = await updateProduct(id, productToSave as Product);
 
-        await updateProduct(id, productToSave as Product);
+        setProducts(prev => {
+            const index = prev.findIndex(p => p.id === id);
+            if (index > -1) {
+                const newProducts = [...prev];
+                newProducts[index] = updated;
+                return newProducts;
+            }
+            return [...prev, updated];
+        });
 
         resetDialog();
-        router.refresh();
     }
 
     const resetDialog = () => {
@@ -145,7 +150,7 @@ export default function AdminProductsPage() {
     const handleDelete = async (productId: string) => {
         if(confirm('¿Estás seguro de que quieres eliminar este producto?')) {
             await deleteProduct(productId);
-            router.refresh();
+            setProducts(prev => prev.filter(p => p.id !== productId));
         }
     }
     
@@ -234,7 +239,7 @@ export default function AdminProductsPage() {
                     </TableRow>
                 ))
               ) : paginatedProducts.map((product) => {
-                const offerUntil = product.hotOfferUntil ? (product.hotOfferUntil as any).toDate ? (product.hotOfferUntil as any).toDate() : new Date(product.hotOfferUntil as string) : null;
+                const offerUntil = product.hotOfferUntil ? new Date(product.hotOfferUntil) : null;
                 const isHot = offerUntil && offerUntil > new Date();
 
                 return (
@@ -249,7 +254,7 @@ export default function AdminProductsPage() {
                         {isHot && product.hotOfferUntil ? (
                             <div className="flex items-center gap-2 text-yellow-400 font-bold">
                                 <Timer className="h-4 w-4" />
-                                <CountdownTimer expiryTimestamp={offerUntil.toISOString()} />
+                                <CountdownTimer expiryTimestamp={product.hotOfferUntil} />
                             </div>
                         ) : (
                             <span className="text-muted-foreground">-</span>
@@ -352,9 +357,9 @@ export default function AdminProductsPage() {
                                     />
                                 </div>
                                 <div className="flex items-center justify-between">
-                                    {currentProduct?.hotOfferUntil && new Date(currentProduct.hotOfferUntil as string) > new Date() ? (
+                                    {currentProduct?.hotOfferUntil && new Date(currentProduct.hotOfferUntil) > new Date() ? (
                                         <div className='flex items-center gap-2 text-sm'>
-                                            <span>Activa hasta: {new Date(currentProduct.hotOfferUntil as string).toLocaleString()}</span>
+                                            <span>Activa hasta: {new Date(currentProduct.hotOfferUntil).toLocaleString()}</span>
                                             <Button variant="ghost" size="sm" onClick={() => setCurrentProduct({...currentProduct, hotOfferUntil: undefined, salePrice: undefined})}>Cancelar</Button>
                                         </div>
                                     ) : (

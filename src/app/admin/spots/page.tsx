@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
     Table,
     TableBody,
@@ -10,7 +10,7 @@ import {
     TableRow,
   } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { updateSpot, deleteSpot } from '@/lib/data';
+import { getSpots, updateSpot, deleteSpot } from '@/lib/data';
 import type { Spot } from '@/lib/types';
 import { PlusCircle, Edit, Trash2 } from 'lucide-react';
 import {
@@ -25,19 +25,24 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from '@/components/ui/textarea';
-import { useCollection, useMemoFirebase, useFirestore } from '@/firebase';
-import { collection } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useRouter } from 'next/navigation';
 
 export default function AdminSpotsPage() {
-    const firestore = useFirestore();
-    const router = useRouter();
-    const spotsQuery = useMemoFirebase(() => collection(firestore, 'spots'), [firestore]);
-    const { data: spots, isLoading } = useCollection<Spot>(spotsQuery);
+    const [spots, setSpots] = useState<Spot[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
     
     const [currentSpot, setCurrentSpot] = useState<Partial<Spot> | null>(null);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+    useEffect(() => {
+        async function loadSpots() {
+            setIsLoading(true);
+            const loadedSpots = await getSpots();
+            setSpots(loadedSpots);
+            setIsLoading(false);
+        }
+        loadSpots();
+    }, []);
 
     const handleSave = async () => {
         if (!currentSpot || !currentSpot.name || !currentSpot.address || !currentSpot.imageUrl) {
@@ -46,9 +51,19 @@ export default function AdminSpotsPage() {
         }
 
         const id = currentSpot.id || `spot-${Date.now()}`;
-        await updateSpot(id, { ...currentSpot, id } as Spot);
+        const updatedSpot = await updateSpot(id, { ...currentSpot, id } as Spot);
+        
+        setSpots(prevSpots => {
+            const index = prevSpots.findIndex(s => s.id === id);
+            if (index !== -1) {
+                const newSpots = [...prevSpots];
+                newSpots[index] = updatedSpot;
+                return newSpots;
+            }
+            return [...prevSpots, updatedSpot];
+        });
+
         resetDialog();
-        router.refresh();
     }
 
     const resetDialog = () => {
@@ -69,7 +84,7 @@ export default function AdminSpotsPage() {
     const handleDelete = async (spotId: string) => {
         if(confirm('¿Estás seguro de que quieres eliminar este spot?')) {
             await deleteSpot(spotId);
-            router.refresh();
+            setSpots(prevSpots => prevSpots.filter(s => s.id !== spotId));
         }
     }
 
@@ -101,7 +116,7 @@ export default function AdminSpotsPage() {
                         <TableCell colSpan={3}><Skeleton className="h-8 w-full"/></TableCell>
                     </TableRow>
                 ))
-              ) : spots?.map((spot) => (
+              ) : spots.map((spot) => (
                 <TableRow key={spot.id}>
                   <TableCell className="font-medium">{spot.name}</TableCell>
                   <TableCell>{spot.address}</TableCell>

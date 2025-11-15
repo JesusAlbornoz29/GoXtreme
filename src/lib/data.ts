@@ -1,12 +1,6 @@
-import { collection, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, Timestamp } from 'firebase/firestore';
-import { initializeFirebase } from '@/firebase'; 
 import type { Product, Store, Spot, SkateEvent } from './types';
 
-// Assuming initializeFirebase is called and returns the firestore instance correctly.
-const { firestore } = initializeFirebase();
-
-// The local data is now only for seeding purposes
-const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
+let products: Product[] = [
   {
     id: 'deck-001',
     name: 'Nebula Pro Deck',
@@ -57,8 +51,9 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
     imageUrl: ['https://images.unsplash.com/photo-1761772913892-16e3a7f67ed6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxza2F0ZWJvYXJkJTIwd2hlZWxzfGVufDB8fHx8MTc2MzE1NTE2MHww&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Skateboards',
     subCategory: 'Ruedas',
-    stock: 30,
+    stock: 3,
     status: 'active',
+    hotOfferUntil: (() => { const d = new Date(); d.setHours(d.getHours() + 24); return d.toISOString(); })(),
   },
   {
     id: 'wheels-002',
@@ -322,7 +317,7 @@ const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
   }
 ];
 
-const initialStores: Store[] = [
+let stores: Store[] = [
     {
       id: 'store-001',
       name: 'GoXtreme Downtown',
@@ -352,13 +347,13 @@ const initialStores: Store[] = [
     },
   ];
 
-const initialSpots: Spot[] = [
+let spots: Spot[] = [
     {
       id: 'spot-001',
       name: 'Venice Beach Skatepark',
       description: 'Legendario parque de patinaje frente a la playa, conocido por su icónico diseño de piscina y su vibrante escena callejera.',
       address: '1800 Ocean Front Walk, Venice, CA 90291',
-      imageUrl: 'https://images.unsplash.com/photo-1544283838-03cc7a133333?q=80&w=2070&auto=format&fit=crop'
+      imageUrl: 'https://images.unsplash.com/photo-1544283838-03cc7a133333?q=80&w=2070&auto=format=fit=crop'
     },
     {
       id: 'spot-002',
@@ -376,7 +371,7 @@ const initialSpots: Spot[] = [
     }
   ];
 
-const initialSkateEvents: SkateEvent[] = [
+let skateEvents: SkateEvent[] = [
     {
       id: 'event-001',
       name: 'Vans Park Series World Championships',
@@ -403,129 +398,67 @@ const initialSkateEvents: SkateEvent[] = [
     }
   ];
 
-// --- Seeding function ---
-export async function seedDatabase() {
-  const productsRef = collection(firestore, 'products');
-  const productsSnapshot = await getDocs(productsRef);
-  if (productsSnapshot.empty) {
-    const batch = writeBatch(firestore);
-    initialProducts.forEach(product => {
-      const docRef = doc(productsRef, product.id);
-      const data: any = {...product};
-      if (product.id === 'wheels-001') {
-        const expiryDate = new Date();
-        expiryDate.setHours(expiryDate.getHours() + 24);
-        data.hotOfferUntil = Timestamp.fromDate(expiryDate);
-      }
-      batch.set(docRef, data);
-    });
-    await batch.commit();
-    console.log('Database seeded with initial products.');
-  }
-
-  const spotsRef = collection(firestore, 'spots');
-  const spotsSnapshot = await getDocs(spotsRef);
-  if (spotsSnapshot.empty) {
-    const batch = writeBatch(firestore);
-    initialSpots.forEach(spot => {
-        const docRef = doc(spotsRef, spot.id);
-        batch.set(docRef, spot);
-    });
-    await batch.commit();
-    console.log('Database seeded with initial spots.');
-  }
-
-  const eventsRef = collection(firestore, 'skateEvents');
-  const eventsSnapshot = await getDocs(eventsRef);
-  if (eventsSnapshot.empty) {
-    const batch = writeBatch(firestore);
-    initialSkateEvents.forEach(event => {
-        const docRef = doc(eventsRef, event.id);
-        batch.set(docRef, event);
-    });
-    await batch.commit();
-    console.log('Database seeded with initial skate events.');
-  }
-}
-
 // --- Product Management ---
 
 export async function getProducts(): Promise<Product[]> {
-    const productsCollection = collection(firestore, 'products');
-    const productsSnapshot = await getDocs(productsCollection);
-    const productList = productsSnapshot.docs.map(doc => {
-      const data = doc.data();
-      return { id: doc.id, ...data } as Product;
-    });
-    return productList;
+    return products;
 }
 
 export async function findProduct(id?: string): Promise<Product | undefined> {
-  if (!id) return undefined;
-  const docRef = doc(firestore, 'products', id);
-  const docSnap = await getDoc(docRef);
-  if (docSnap.exists()) {
-    const data = docSnap.data();
-    return { id: docSnap.id, ...data } as Product;
-  }
-  return undefined;
+    if (!id) return undefined;
+    return products.find(p => p.id === id);
 }
 
-export async function updateProduct(id: string, updatedData: Partial<Product>): Promise<Product | null> {
-    const productToSave: any = { ...updatedData };
-    if (productToSave.hotOfferUntil && typeof productToSave.hotOfferUntil === 'string') {
-        productToSave.hotOfferUntil = Timestamp.fromDate(new Date(productToSave.hotOfferUntil));
+export async function updateProduct(id: string, updatedData: Partial<Product>): Promise<Product> {
+    const index = products.findIndex(p => p.id === id);
+    if (index !== -1) {
+        products[index] = { ...products[index], ...updatedData, id };
+    } else {
+        products.push({ ...updatedData, id } as Product);
     }
-  
-    const docRef = doc(firestore, 'products', id);
-    await setDoc(docRef, productToSave, { merge: true });
-  
-    const updatedDoc = await getDoc(docRef);
-    if (updatedDoc.exists()) {
-      return { id: updatedDoc.id, ...updatedDoc.data() } as Product;
-    }
-    return null;
+    return products.find(p => p.id === id)!;
 }
 
 export async function deleteProduct(id: string): Promise<void> {
-  const docRef = doc(firestore, 'products', id);
-  await deleteDoc(docRef);
+    products = products.filter(p => p.id !== id);
 }
 
 // --- Spots Management ---
 export async function getSpots(): Promise<Spot[]> {
-    const spotsCollection = collection(firestore, 'spots');
-    const spotsSnapshot = await getDocs(spotsCollection);
-    return spotsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Spot));
+    return spots;
 }
 
 export async function updateSpot(id: string, updatedData: Partial<Spot>): Promise<Spot> {
-  const docRef = doc(firestore, 'spots', id);
-  await setDoc(docRef, updatedData, { merge: true });
-  return { id, ...updatedData } as Spot;
+  const index = spots.findIndex(s => s.id === id);
+  if (index !== -1) {
+      spots[index] = { ...spots[index], ...updatedData, id };
+  } else {
+      spots.push({ ...updatedData, id } as Spot);
+  }
+  return spots.find(s => s.id === id)!;
 }
 
 export async function deleteSpot(id: string): Promise<void> {
-  await deleteDoc(doc(firestore, 'spots', id));
+  spots = spots.filter(s => s.id !== id);
 }
-
 
 // --- Events Management ---
 export async function getSkateEvents(): Promise<SkateEvent[]> {
-    const eventsCollection = collection(firestore, 'skateEvents');
-    const eventsSnapshot = await getDocs(eventsCollection);
-    return eventsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as SkateEvent));
+    return skateEvents;
 }
 export async function updateEvent(id: string, updatedData: Partial<SkateEvent>): Promise<SkateEvent> {
-  const docRef = doc(firestore, 'skateEvents', id);
-  await setDoc(docRef, updatedData, { merge: true });
-  return { id, ...updatedData } as SkateEvent;
+  const index = skateEvents.findIndex(e => e.id === id);
+  if (index !== -1) {
+    skateEvents[index] = { ...skateEvents[index], ...updatedData, id };
+  } else {
+    skateEvents.push({ ...updatedData, id } as SkateEvent);
+  }
+  return skateEvents.find(e => e.id === id)!;
 }
 
 export async function deleteEvent(id: string): Promise<void> {
-  await deleteDoc(doc(firestore, 'skateEvents', id));
+  skateEvents = skateEvents.filter(e => e.id !== id);
 }
 
-
-// --- Store data is still local as it's not managed by admin ---
-export const stores: Store[] = initialStores;
+// Exporting local data for direct use in components
+export { products, stores, spots, skateEvents };

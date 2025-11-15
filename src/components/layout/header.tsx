@@ -15,11 +15,10 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useState, useMemo } from 'react';
 import { cn } from '@/lib/utils';
-import { useUser, useAuth, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { products } from '@/lib/data';
+import { useUser, useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { collection } from 'firebase/firestore';
-import type { Product } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
 
 const SkateboardingIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -56,12 +55,7 @@ export function Header() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   
-  const firestore = useFirestore();
-  const productsQuery = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
-  const { data: products, isLoading: isLoadingProducts } = useCollection<Product>(productsQuery);
-
   const subCategoriesByCategory = useMemo(() => {
-    if (!products) return {};
     const allCategories = [...new Set(products.map((p) => p.category))];
     const subCats = allCategories.reduce(
         (acc, category) => {
@@ -82,7 +76,7 @@ export function Header() {
     subCats['Accesorios'] = [...(subCats['Accesorios'] || []), ...(subCats['Protecciones'] || [])].sort();
 
     return subCats;
-  }, [products]);
+  }, []);
 
 
   const isAdmin = user?.email === 'alfredojesus.albornoz@gmail.com';
@@ -170,24 +164,21 @@ export function Header() {
                 <Button
                   variant="ghost"
                   className="text-sm font-medium text-muted-foreground hover:text-accent data-[state=open]:text-accent px-0"
-                  disabled={isLoadingProducts || !subCategoriesByCategory[category] || subCategoriesByCategory[category].length === 0}
+                  disabled={!subCategoriesByCategory[category] || subCategoriesByCategory[category].length === 0}
                 >
                   {category}
                   <ChevronDown className="h-4 w-4 ml-1" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
-                {isLoadingProducts ? (
-                    <DropdownMenuItem disabled>Cargando...</DropdownMenuItem>
-                ) : (
-                  subCategoriesByCategory[category]?.map((subCategory) => (
+                {subCategoriesByCategory[category]?.map((subCategory) => (
                     <DropdownMenuItem key={subCategory} asChild>
                       <Link href={`/search?q=${encodeURIComponent(subCategory)}`}>
                         {subCategory}
                       </Link>
                     </DropdownMenuItem>
                   ))
-                )}
+                }
               </DropdownMenuContent>
             </DropdownMenu>
           ))}

@@ -4,12 +4,10 @@ import { useEffect, useState, useMemo } from 'react';
 import { useCart } from '@/hooks/use-cart';
 import { useViewingHistory } from '@/hooks/use-viewing-history';
 import { getProductRecommendations, type ProductRecommendationOutput } from '@/ai/flows/product-recommendation';
-import { findProduct } from '@/lib/data';
+import { findProduct, products } from '@/lib/data';
 import type { Product } from '@/lib/types';
 import { ProductCard } from './product-card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
 
 export function AiRecommendations({ currentProductId }: { currentProductId?: string }) {
   const { cartItems } = useCart();
@@ -17,16 +15,10 @@ export function AiRecommendations({ currentProductId }: { currentProductId?: str
   const [recommendations, setRecommendations] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const firestore = useFirestore();
-  const productsQuery = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
-  const { data: products, isLoading: isLoadingProducts } = useCollection<Product>(productsQuery);
-
   const memoizedCartItems = useMemo(() => cartItems.map(item => ({ productId: item.id, quantity: item.quantity })), [cartItems]);
   const memoizedViewingHistory = useMemo(() => viewingHistory.map(id => ({ productId: id })), [viewingHistory]);
 
   useEffect(() => {
-    if (isLoadingProducts || !products) return;
-
     async function fetchRecs() {
       setLoading(true);
       try {
@@ -50,16 +42,19 @@ export function AiRecommendations({ currentProductId }: { currentProductId?: str
         setRecommendations(recommendedProducts);
       } catch (error) {
         console.error("Failed to get AI recommendations:", error);
-        setRecommendations([]);
+        // Fallback to random recommendations on error
+        const availableProducts = products.filter(p => p.id !== currentProductId && p.status === 'active');
+        const randomRecs = [...availableProducts].sort(() => 0.5 - Math.random()).slice(0, 4);
+        setRecommendations(randomRecs);
       } finally {
         setLoading(false);
       }
     }
 
     fetchRecs();
-  }, [memoizedCartItems, memoizedViewingHistory, products, isLoadingProducts, currentProductId]);
+  }, [memoizedCartItems, memoizedViewingHistory, currentProductId]);
 
-  if (loading || isLoadingProducts) {
+  if (loading) {
     return (
       <div className="mt-16">
         <h2 className="text-3xl font-headline text-accent mb-8 text-center">También te podría gustar</h2>

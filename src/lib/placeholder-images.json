@@ -55,13 +55,13 @@
       "imageHint": "skateboard sunset"
     },
     {
-      "id": "hero-image-2",
+      "id": "hero-image-new-arrivals",
       "description": "Close up of a person assembling a skateboard.",
       "imageUrl": "https://images.unsplash.com/photo-1549298242-04329a284617",
       "imageHint": "skateboard maintenance"
     },
     {
-      "id": "hero-image-3",
+      "id": "hero-image-outlet",
       "description": "A collection of colorful skateboard wheels on display.",
       "imageUrl": "https://images.unsplash.com/photo-1520046882643-b929e7195206",
       "imageHint": "skateboard wheels"

@@ -25,7 +25,7 @@ const heroItems = [
   },
   {
     id: 'hero-2',
-    imageId: 'hero-image-2',
+    imageId: 'hero-image-new-arrivals',
     title: 'Nuevos Arribos',
     subtitle: 'Nuevas tablas, ruedas y más recién llegados.',
     buttonText: 'Comprar Novedades',
@@ -33,7 +33,7 @@ const heroItems = [
   },
   {
     id: 'hero-3',
-    imageId: 'hero-image-3',
+    imageId: 'hero-image-outlet',
     title: 'Venta de Outlet',
     subtitle: 'Hasta 50% de descuento en artículos seleccionados. ¡Consíguelos mientras duren!',
     buttonText: 'Ver Ofertas',

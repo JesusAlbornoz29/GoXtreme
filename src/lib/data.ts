@@ -1,6 +1,8 @@
 import type { Product, Store, Spot, SkateEvent } from './types';
 
-let products: Product[] = [
+// --- Datos de Muestra ---
+
+const products: Product[] = [
   {
     id: 'deck-001',
     name: 'Nebula Pro Deck',
@@ -317,7 +319,7 @@ let products: Product[] = [
   }
 ];
 
-let stores: Store[] = [
+const stores: Store[] = [
     {
       id: 'store-001',
       name: 'GoXtreme Downtown',
@@ -347,7 +349,7 @@ let stores: Store[] = [
     },
   ];
 
-let spots: Spot[] = [
+const spots: Spot[] = [
     {
       id: 'spot-001',
       name: 'Venice Beach Skatepark',
@@ -371,7 +373,7 @@ let spots: Spot[] = [
     }
   ];
 
-let skateEvents: SkateEvent[] = [
+const skateEvents: SkateEvent[] = [
     {
       id: 'event-001',
       name: 'Vans Park Series World Championships',
@@ -398,67 +400,95 @@ let skateEvents: SkateEvent[] = [
     }
   ];
 
-// --- Product Management ---
+// --- Funciones de Acceso a Datos (Listas para Backend) ---
 
 export async function getProducts(): Promise<Product[]> {
+    // TODO: Reemplazar con llamada a la API: fetch('http://tu-backend/api/products')
     return products;
 }
 
 export async function findProduct(id?: string): Promise<Product | undefined> {
+    // TODO: Reemplazar con llamada a la API: fetch('http://tu-backend/api/products/${id}')
     if (!id) return undefined;
     return products.find(p => p.id === id);
 }
 
+export async function getSpots(): Promise<Spot[]> {
+    // TODO: Reemplazar con llamada a la API: fetch('http://tu-backend/api/spots')
+    return spots;
+}
+
+export async function getSkateEvents(): Promise<SkateEvent[]> {
+    // TODO: Reemplazar con llamada a la API: fetch('http://tu-backend/api/skateEvents')
+    return skateEvents;
+}
+
+
+// --- Funciones de Mutación de Datos (Listas para Backend) ---
+
 export async function updateProduct(id: string, updatedData: Partial<Product>): Promise<Product> {
+    // TODO: Reemplazar con llamada a la API: fetch('http://tu-backend/api/products/${id}', { method: 'PUT', ... })
+    console.log("Simulando actualización de producto:", id, updatedData);
     const index = products.findIndex(p => p.id === id);
     if (index !== -1) {
         products[index] = { ...products[index], ...updatedData, id };
     } else {
-        products.push({ ...updatedData, id } as Product);
+        const newProduct = { ...updatedData, id } as Product;
+        products.push(newProduct);
     }
     return products.find(p => p.id === id)!;
 }
 
 export async function deleteProduct(id: string): Promise<void> {
-    products = products.filter(p => p.id !== id);
-}
-
-// --- Spots Management ---
-export async function getSpots(): Promise<Spot[]> {
-    return spots;
+    // TODO: Reemplazar con llamada a la API: fetch('http://tu-backend/api/products/${id}', { method: 'DELETE' })
+    console.log("Simulando eliminación de producto:", id);
+    const index = products.findIndex(p => p.id === id);
+    if (index !== -1) {
+        products.splice(index, 1);
+    }
 }
 
 export async function updateSpot(id: string, updatedData: Partial<Spot>): Promise<Spot> {
-  const index = spots.findIndex(s => s.id === id);
-  if (index !== -1) {
-      spots[index] = { ...spots[index], ...updatedData, id };
-  } else {
-      spots.push({ ...updatedData, id } as Spot);
-  }
-  return spots.find(s => s.id === id)!;
+    // TODO: Reemplazar con llamada a la API
+    console.log("Simulando actualización de spot:", id, updatedData);
+    const index = spots.findIndex(s => s.id === id);
+    if (index !== -1) {
+        spots[index] = { ...spots[index], ...updatedData, id };
+    } else {
+        spots.push({ ...updatedData, id } as Spot);
+    }
+    return spots.find(s => s.id === id)!;
 }
 
 export async function deleteSpot(id: string): Promise<void> {
-  spots = spots.filter(s => s.id !== id);
+    // TODO: Reemplazar con llamada a la API
+    console.log("Simulando eliminación de spot:", id);
+    const index = spots.findIndex(s => s.id === id);
+    if (index !== -1) {
+        spots.splice(index, 1);
+    }
 }
 
-// --- Events Management ---
-export async function getSkateEvents(): Promise<SkateEvent[]> {
-    return skateEvents;
-}
 export async function updateEvent(id: string, updatedData: Partial<SkateEvent>): Promise<SkateEvent> {
-  const index = skateEvents.findIndex(e => e.id === id);
-  if (index !== -1) {
-    skateEvents[index] = { ...skateEvents[index], ...updatedData, id };
-  } else {
-    skateEvents.push({ ...updatedData, id } as SkateEvent);
-  }
-  return skateEvents.find(e => e.id === id)!;
+    // TODO: Reemplazar con llamada a la API
+    console.log("Simulando actualización de evento:", id, updatedData);
+    const index = skateEvents.findIndex(e => e.id === id);
+    if (index !== -1) {
+        skateEvents[index] = { ...skateEvents[index], ...updatedData, id };
+    } else {
+        skateEvents.push({ ...updatedData, id } as SkateEvent);
+    }
+    return skateEvents.find(e => e.id === id)!;
 }
 
 export async function deleteEvent(id: string): Promise<void> {
-  skateEvents = skateEvents.filter(e => e.id !== id);
+    // TODO: Reemplazar con llamada a la API
+    console.log("Simulando eliminación de evento:", id);
+    const index = skateEvents.findIndex(e => e.id === id);
+    if (index !== -1) {
+        skateEvents.splice(index, 1);
+    }
 }
 
-// Exporting local data for direct use in components
+// Exportar los datos de muestra para que puedan ser importados directamente si es necesario
 export { products, stores, spots, skateEvents };

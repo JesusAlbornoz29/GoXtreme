@@ -37,26 +37,34 @@ export default function AdminLayout({
     { href: '/admin/events', label: 'Eventos', icon: CalendarDays },
   ];
 
-  const NavContent = () => (
+  const NavContent = ({ isSheet = false }: { isSheet?: boolean }) => (
     <nav className="flex flex-col gap-2 p-4">
       <h2 className="text-xl font-bold mb-4">Admin</h2>
       {menuItems.map((item) => {
         const isActive = pathname.startsWith(item.href) && (item.href !== '/admin' || pathname === '/admin');
-        return (
-          <SheetClose asChild key={item.href}>
-             <Link
-                href={item.href}
-                className={cn(
-                    "flex items-center gap-3 rounded-md px-3 py-2 text-muted-foreground transition-all hover:text-primary",
-                    isActive && "bg-muted text-primary"
-                )}
-                onClick={() => setIsSheetOpen(false)}
-                >
-                <item.icon className="h-4 w-4" />
-                <span>{item.label}</span>
-            </Link>
-          </SheetClose>
-        )
+        const LinkComponent = (
+          <Link
+            href={item.href}
+            className={cn(
+                "flex items-center gap-3 rounded-md px-3 py-2 text-muted-foreground transition-all hover:text-primary",
+                isActive && "bg-muted text-primary"
+            )}
+            onClick={() => isSheet && setIsSheetOpen(false)}
+            >
+            <item.icon className="h-4 w-4" />
+            <span>{item.label}</span>
+          </Link>
+        );
+
+        if (isSheet) {
+          return (
+            <SheetClose asChild key={item.href}>
+              {LinkComponent}
+            </SheetClose>
+          )
+        }
+        
+        return <div key={item.href}>{LinkComponent}</div>;
       })}
     </nav>
   );
@@ -91,7 +99,7 @@ export default function AdminLayout({
                         </Button>
                     </SheetTrigger>
                     <SheetContent side="left" className="p-0 w-64">
-                       <NavContent />
+                       <NavContent isSheet={true} />
                     </SheetContent>
                 </Sheet>
             </header>

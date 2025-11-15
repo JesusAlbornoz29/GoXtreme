@@ -55,7 +55,7 @@ export default function AdminDashboardPage() {
 
     return (
         <div className="space-y-8">
-            <h1 className="text-4xl font-headline font-bold text-accent">
+            <h1 className="hidden md:block text-4xl font-headline font-bold text-accent">
                 Dashboard
             </h1>
             
@@ -145,24 +145,26 @@ export default function AdminDashboardPage() {
                         <CardTitle>Top 5 Productos Más Vendidos</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Producto</TableHead>
-                                    <TableHead className="text-right">Ventas</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {topProducts.map((product) => (
-                                    <TableRow key={product.id}>
-                                        <TableCell className="font-medium">{product.name}</TableCell>
-                                        <TableCell className="text-right">
-                                            <Badge variant="secondary">{product.sales}</Badge>
-                                        </TableCell>
+                        <div className="rounded-lg border overflow-x-auto">
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Producto</TableHead>
+                                        <TableHead className="text-right">Ventas</TableHead>
                                     </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
+                                </TableHeader>
+                                <TableBody>
+                                    {topProducts.map((product) => (
+                                        <TableRow key={product.id}>
+                                            <TableCell className="font-medium">{product.name}</TableCell>
+                                            <TableCell className="text-right">
+                                                <Badge variant="secondary">{product.sales}</Badge>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </div>
                     </CardContent>
                 </Card>
             </div>

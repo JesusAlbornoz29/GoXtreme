@@ -135,7 +135,7 @@ export default function AdminOrdersPage() {
 
     return (
       <div className="space-y-8">
-        <h1 className="text-4xl font-headline font-bold text-accent">
+        <h1 className="text-3xl sm:text-4xl font-headline font-bold text-accent">
           Gestión de Órdenes
         </h1>
 
@@ -167,8 +167,8 @@ export default function AdminOrdersPage() {
             </CardContent>
         </Card>
 
-        <div className="rounded-lg border">
-          <Table>
+        <div className="rounded-lg border overflow-x-auto">
+          <Table className="min-w-[800px]">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-[120px]">

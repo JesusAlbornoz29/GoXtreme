@@ -91,7 +91,7 @@ export default function AdminEventsPage() {
     return (
       <div className="space-y-8">
         <div className="flex items-center justify-between">
-            <h1 className="text-4xl font-headline font-bold text-accent">
+            <h1 className="text-3xl sm:text-4xl font-headline font-bold text-accent">
                 Gestión de Eventos
             </h1>
             <Button onClick={handleAddNew}>
@@ -100,8 +100,8 @@ export default function AdminEventsPage() {
             </Button>
         </div>
 
-        <div className="rounded-lg border">
-          <Table>
+        <div className="rounded-lg border overflow-x-auto">
+          <Table className="min-w-[600px]">
             <TableHeader>
               <TableRow>
                 <TableHead>Nombre</TableHead>

@@ -208,7 +208,7 @@ export default function AdminProductsPage() {
     return (
       <div className="space-y-8">
         <div className="flex items-center justify-between">
-            <h1 className="text-4xl font-headline font-bold text-accent">
+            <h1 className="text-3xl sm:text-4xl font-headline font-bold text-accent">
                 Gestión de Productos
             </h1>
             <Button onClick={handleAddNew}>
@@ -217,8 +217,8 @@ export default function AdminProductsPage() {
             </Button>
         </div>
 
-        <div className="rounded-lg border">
-          <Table>
+        <div className="rounded-lg border overflow-x-auto">
+          <Table className="min-w-[800px]">
             <TableHeader>
               <TableRow>
                 <TableHead>Estado</TableHead>

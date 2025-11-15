@@ -54,8 +54,7 @@ export default function Home() {
   
   const clothingAndShoes = useMemo(() => {
     return activeProducts
-      .filter((p) => p.category === 'Ropa' || p.category === 'Calzados')
-      .sort(() => 0.5 - Math.random());
+      .filter((p) => p.category === 'Ropa' || p.category === 'Calzados');
   }, [activeProducts]);
 
   return (

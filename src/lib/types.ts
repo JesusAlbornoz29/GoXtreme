@@ -14,7 +14,7 @@ export type Product = {
   subCategory: string;
   stock: number;
   status: 'active' | 'paused';
-  hotOfferUntil?: string | Timestamp; // Allow both for flexibility
+  hotOfferUntil?: Timestamp;
 };
 
 export type CartItem = Product & {

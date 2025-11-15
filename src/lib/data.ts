@@ -1,9 +1,9 @@
-import { collection, doc, getDoc, getDocs, setDoc, deleteDoc, updateDoc, writeBatch, Timestamp } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, Timestamp } from 'firebase/firestore';
 import { firestore } from '@/firebase/init'; // Assuming you have an initialized firestore instance
 import type { Product, Store, Spot, SkateEvent } from './types';
 
 // The local data is now only for seeding purposes
-const initialProducts: Product[] = [
+const initialProducts: Omit<Product, 'hotOfferUntil'>[] = [
   {
     id: 'deck-001',
     name: 'Nebula Pro Deck',
@@ -49,7 +49,6 @@ const initialProducts: Product[] = [
     description: '54mm 99a wheels with a unique swirl effect. Ideal for park and street.',
     price: 35.0,
     salePrice: 29.99,
-    hotOfferUntil: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
     baseCost: 15.0,
     desiredProfit: 13.61,
     imageUrls: ['https://images.unsplash.com/photo-1761772913892-16e3a7f67ed6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxza2F0ZWJvYXJkJTIwd2hlZWxzfGVufDB8fHx8MTc2MzE1NTE2MHww&ixlib=rb-4.1.0&q=80&w=1080'],
@@ -117,7 +116,7 @@ const initialProducts: Product[] = [
     price: 15.0,
     baseCost: 5.0,
     desiredProfit: 7.3,
-    imageUrls: ['https://images.unsplash.com/photo-1632757254102-da9db045b98a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxncmlwdGFwZSUyMHNrYXRlYm9hcmR8ZW58MHx8fHwxNzYzMTU1NTEzfDA&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrls: ['https://images.unsplash.com/photo-1632757254102-da9db045b98a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxncmlwdGFwZSUyMHNrYXRlYm9hcmR8ZW58MHx8fHwxNzYzMTU1NTEzfDA&ixlib-rb-4.1.0&q=80&w=1080'],
     category: 'Accesorios',
     subCategory: 'Lija',
     stock: 40,
@@ -130,7 +129,7 @@ const initialProducts: Product[] = [
     price: 5.0,
     baseCost: 1.0,
     desiredProfit: 3.1,
-    imageUrls: ['https://images.unsplash.com/photo-1638502230589-a20908215540?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxza2F0ZWJvYXJkJTIwaGFyZHdhcmV8ZW58MHx8fHwxNzYzMTU1NTEzfDA&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrls: ['https://images.unsplash.com/photo-1638502230589-a20908215540?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxza2F0ZWJvYXJkJTIwaGFyZHdhcmV8ZW58MHx8fHwxNzYzMTU1NTEzfDA&ixlib-rb-4.1.0&q=80&w=1080'],
     category: 'Accesorios',
     subCategory: 'Tornillos',
     stock: 100,
@@ -143,7 +142,7 @@ const initialProducts: Product[] = [
     price: 20.0,
     baseCost: 8.0,
     desiredProfit: 8.36,
-    imageUrls: ['https://images.unsplash.com/photo-1666602707815-dad6d842f03b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2F0ZWJvYXJkJTIwdG9vbHxlbnwwfHx8fDE3NjMxNTU1MTN8MA&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrls: ['https://images.unsplash.com/photo-1666602707815-dad6d842f03b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxza2F0ZWJvYXJkJTIwdG9vbHxlbnwwfHx8fDE3NjMxNTU1MTN8MA&ixlib-rb-4.1.0&q=80&w=1080'],
     category: 'Accesorios',
     subCategory: 'Herramientas',
     stock: 30,
@@ -208,7 +207,7 @@ const initialProducts: Product[] = [
     price: 40.0,
     baseCost: 18.0,
     desiredProfit: 14.75,
-    imageUrls: ['https://images.unsplash.com/photo-1644785968593-f7a279c51a26?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxza2F0ZSUyMHNob3J0c3xlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrls: ['https://images.unsplash.com/photo-1644785968593-f7a279c51a26?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxza2F0ZSUyMHNob3J0c3xlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib-rb-4.1.0&q=80&w=1080'],
     category: 'Ropa',
     subCategory: 'Shorts',
     stock: 15,
@@ -221,7 +220,7 @@ const initialProducts: Product[] = [
     price: 12.0,
     baseCost: 4.0,
     desiredProfit: 5.84,
-    imageUrls: ['https://images.unsplash.com/photo-1565058534214-93bee6c0c7b1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxza2F0ZSUyMHNvY2tzfGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrls: ['https://images.unsplash.com/photo-1565058534214-93bee6c0c7b1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxza2F0ZSUyMHNvY2tzfGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib-rb-4.1.0&q=80&w=1080'],
     category: 'Ropa',
     subCategory: 'Medias',
     stock: 60,
@@ -260,7 +259,7 @@ const initialProducts: Product[] = [
     price: 25.0,
     baseCost: 10.0,
     desiredProfit: 10.49,
-    imageUrls: ['https://images.unsplash.com/photo-1652354989460-ecccd5644412?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxlbGJvdyUyMHBhZHN8ZW58MHx8fHwxNzYzMTU2MzU4fDA&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrls: ['https://images.unsplash.com/photo-1652354989460-ecccd5644412?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxlbGJvdyUyMHBhZHN8ZW58MHx8fHwxNzYzMTU2MzU4fDA&ixlib-rb-4.1.0&q=80&w=1080'],
     category: 'Protecciones',
     subCategory: 'Coderas',
     stock: 15,
@@ -286,7 +285,7 @@ const initialProducts: Product[] = [
     price: 60.0,
     baseCost: 28.0,
     desiredProfit: 21.14,
-    imageUrls: ['https://images.unsplash.com/photo-1746711781927-ad8f77b43939?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwcm90ZWN0aXZlJTIwZ2VhcnxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib-rb-4.1.0&q=80&w=1080'],
+    imageUrls: ['https://images.unsplash.com/photo-1746711781927-ad8f77b43939?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwcm90ZWN0aXZlJTIwZ2VhcnxlbnwwfHx8fDE3NjMxNTYzNTh8MA&ixlib=rb-4.1.0&q=80&w=1080'],
     category: 'Protecciones',
     subCategory: 'Kit Completo',
     stock: 10,
@@ -312,7 +311,7 @@ const initialProducts: Product[] = [
     price: 40.0,
     baseCost: 18.0,
     desiredProfit: 14.75,
-    imageUrls: ['https://images.unsplash.com/photo-1606301267109-4c3fa7d41615?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxraWRzJTIwaGVsbWV0fGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib=rb-4.1.0&q=80&w=1080'],
+    imageUrls: ['https://images.unsplash.com/photo-1606301267109-4c3fa7d41615?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxraWRzJTIwaGVsbWV0fGVufDB8fHx8MTc2MzE1NjM1OHww&ixlib-rb-4.1.0&q=80&w=1080'],
     category: 'Niños',
     subCategory: 'Cascos para Niños',
     stock: 12,
@@ -409,7 +408,13 @@ export async function seedDatabase() {
     const batch = writeBatch(firestore);
     initialProducts.forEach(product => {
       const docRef = doc(productsRef, product.id);
-      batch.set(docRef, product);
+      const data: any = {...product};
+      if (product.id === 'wheels-001') {
+        const expiryDate = new Date();
+        expiryDate.setHours(expiryDate.getHours() + 24);
+        data.hotOfferUntil = Timestamp.fromDate(expiryDate);
+      }
+      batch.set(docRef, data);
     });
     await batch.commit();
     console.log('Database seeded with initial products.');
@@ -447,10 +452,6 @@ export async function getProducts(): Promise<Product[]> {
     const productsSnapshot = await getDocs(productsCollection);
     const productList = productsSnapshot.docs.map(doc => {
       const data = doc.data();
-      // Firestore Timestamps need to be converted to string for consistency
-      if (data.hotOfferUntil instanceof Timestamp) {
-        data.hotOfferUntil = data.hotOfferUntil.toDate().toISOString();
-      }
       return { id: doc.id, ...data } as Product;
     });
     return productList;
@@ -462,9 +463,6 @@ export async function findProduct(id?: string): Promise<Product | undefined> {
   const docSnap = await getDoc(docRef);
   if (docSnap.exists()) {
     const data = docSnap.data();
-    if (data.hotOfferUntil instanceof Timestamp) {
-      data.hotOfferUntil = data.hotOfferUntil.toDate().toISOString();
-    }
     return { id: docSnap.id, ...data } as Product;
   }
   return undefined;
@@ -484,32 +482,6 @@ export async function deleteProduct(id: string): Promise<void> {
   const docRef = doc(firestore, 'products', id);
   await deleteDoc(docRef);
 }
-
-export async function updateProductStock(items: { id: string, quantity: number }[]): Promise<void> {
-    const batch = writeBatch(firestore);
-    items.forEach(item => {
-        const docRef = doc(firestore, 'products', item.id);
-        // This is not perfectly transactional without reading first,
-        // for a real app, use a transaction to read and then write.
-        // For this demo, we'll fetch and update.
-        // This is simplified and should be done in a transaction in a real app
-        getDoc(docRef).then(docSnap => {
-            if (docSnap.exists()) {
-                const currentStock = docSnap.data().stock || 0;
-                const newStock = Math.max(0, currentStock - item.quantity);
-                const updateData: {stock: number, status?: 'paused'} = { stock: newStock };
-                if (newStock === 0) {
-                    updateData.status = 'paused';
-                }
-                batch.update(docRef, updateData);
-            }
-        })
-    });
-    // This isn't ideal as the getDocs are async. A cloud function transaction would be better.
-    // For now, let's commit what we can. A better approach is needed for production.
-    // The logic is moved inside the admin page for simplicity of transactions for now.
-}
-
 
 // --- Spots Management ---
 export async function getSpots(): Promise<Spot[]> {

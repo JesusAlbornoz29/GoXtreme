@@ -6,6 +6,7 @@ export type Product = {
   desiredProfit: number;
   price: number;
   salePrice?: number;
+  imageId?: string;
   imageUrl: string[];
   videoUrl?: string;
   category: string;
@@ -44,7 +45,7 @@ export type Spot = {
   name: string;
   description: string;
   address: string;
-  imageUrl: string;
+  imageId: string;
 };
 
 export type SkateEvent = {
@@ -53,5 +54,5 @@ export type SkateEvent = {
   description: string;
   address: string;
   date: string;
-  imageUrl: string;
+  imageId: string;
 };

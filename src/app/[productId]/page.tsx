@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/carousel"
 import type { Product } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -78,8 +79,27 @@ export default function ProductDetailPage() {
   if (product === undefined) {
     notFound();
   }
+  
+  const images = useMemo(() => {
+    const foundImages: {url: string, hint: string}[] = [];
+    if(product.imageId) {
+      const mainImage = PlaceHolderImages.find(p => p.id === product.imageId);
+      if(mainImage) {
+        foundImages.push({ url: mainImage.imageUrl, hint: mainImage.imageHint });
+      }
+    }
+    // Fallback for older data structure or if main image not in placeholders
+    if (product.imageUrl && product.imageUrl.length > 0) {
+      product.imageUrl.forEach(url => {
+        if (url && !foundImages.some(fi => fi.url === url)) {
+          foundImages.push({ url, hint: "skate product" });
+        }
+      });
+    }
+    return foundImages;
+  }, [product.imageId, product.imageUrl]);
 
-  const hasImages = product.imageUrl && product.imageUrl.length > 0;
+  const hasImages = images.length > 0;
   const hasVideo = product.videoUrl;
 
   const getYouTubeEmbedUrl = (url: string) => {
@@ -106,15 +126,16 @@ export default function ProductDetailPage() {
           {hasImages ? (
             <Carousel setApi={setApi} className="w-full">
               <CarouselContent>
-                {product.imageUrl.map((url, index) => (
+                {images.map((img, index) => (
                   <CarouselItem key={index}>
                      <div className="aspect-[3/4] relative">
                         <Image
-                            src={url}
+                            src={img.url}
                             alt={`${product.name} - image ${index + 1}`}
                             fill
                             className="object-cover rounded-lg"
                             priority={index === 0}
+                            data-ai-hint={img.hint}
                         />
                      </div>
                   </CarouselItem>

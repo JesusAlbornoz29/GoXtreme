@@ -8,6 +8,7 @@ import { Button } from './ui/button';
 import { useCart } from '@/hooks/use-cart';
 import { motion } from 'framer-motion';
 import { Badge } from './ui/badge';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 type ProductCardProps = {
   product: Product;
@@ -21,7 +22,10 @@ export function ProductCard({ product }: ProductCardProps) {
     visible: { y: 0, opacity: 1 },
   };
 
-  const primaryImageUrl = product.imageUrl?.[0] ?? `https://picsum.photos/seed/${product.id}/600/800`;
+  const image = PlaceHolderImages.find(p => p.id === product.imageId);
+  const primaryImageUrl = image?.imageUrl ?? `https://picsum.photos/seed/${product.id}/600/800`;
+  const imageHint = image?.imageHint ?? 'skate product';
+
   const isHotSale = product.salePrice && product.hotOfferUntil && new Date(product.hotOfferUntil) > new Date();
   const displayPrice = isHotSale ? product.salePrice! : product.price;
 
@@ -36,6 +40,7 @@ export function ProductCard({ product }: ProductCardProps) {
               width={600}
               height={800}
               className="w-full h-auto object-cover aspect-[3/4] transition-transform duration-500 ease-in-out group-hover:scale-105"
+              data-ai-hint={imageHint}
             />
           </Link>
           {product.stock > 0 && product.stock <= 5 && !isHotSale && (

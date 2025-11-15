@@ -9,6 +9,7 @@ import { Trash2, ShoppingCart } from 'lucide-react';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { AiRecommendations } from '@/components/ai-recommendations';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function CartPage() {
   const { cartItems, removeFromCart, updateQuantity, cartTotal, cartCount } = useCart();
@@ -32,7 +33,9 @@ export default function CartPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
           <div className="lg:col-span-2 space-y-6">
             {cartItems.map((item) => {
-              const primaryImageUrl = item.imageUrl?.[0] ?? `https://picsum.photos/seed/${item.id}/200/200`;
+              const image = PlaceHolderImages.find(p => p.id === item.imageId);
+              const primaryImageUrl = image?.imageUrl ?? item.imageUrl?.[0] ?? `https://picsum.photos/seed/${item.id}/200/200`;
+              
               return (
                 <Card key={item.id} className="flex items-center p-4 overflow-hidden">
                   <div className="w-24 h-24 sm:w-32 sm:h-32 overflow-hidden rounded-md mr-6 flex-shrink-0">

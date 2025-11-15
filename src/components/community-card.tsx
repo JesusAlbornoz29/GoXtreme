@@ -5,6 +5,7 @@ import type { Spot, SkateEvent } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { MapPin, CalendarDays } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 type CommunityCardProps = {
   item: Spot | SkateEvent;
@@ -27,16 +28,21 @@ export function CommunityCard({ item }: CommunityCardProps) {
     day: 'numeric',
   }).format(eventDate) : null;
 
+  const image = PlaceHolderImages.find(p => p.id === item.imageId);
+  const imageUrl = image?.imageUrl ?? `https://picsum.photos/seed/${item.id}/800/600`;
+  const imageHint = image?.imageHint ?? 'skateboarding';
+
   return (
     <motion.div variants={cardVariants}>
       <Card className="h-full flex flex-col overflow-hidden group transition-all duration-300 hover:shadow-2xl hover:shadow-accent/10 hover:border-accent/50">
         <CardHeader className="p-0 relative">
           <div className="block overflow-hidden aspect-[16/9]">
             <Image
-              src={item.imageUrl}
+              src={imageUrl}
               alt={item.name}
               fill
               className="w-full h-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-105"
+              data-ai-hint={imageHint}
             />
           </div>
         </CardHeader>

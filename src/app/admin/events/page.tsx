@@ -45,7 +45,7 @@ export default function AdminEventsPage() {
     }, []);
 
     const handleSave = async () => {
-        if (!currentEvent || !currentEvent.name || !currentEvent.address || !currentEvent.date || !currentEvent.imageUrl) {
+        if (!currentEvent || !currentEvent.name || !currentEvent.address || !currentEvent.date || !currentEvent.imageId) {
             alert('Por favor completa todos los campos.');
             return;
         }
@@ -72,7 +72,7 @@ export default function AdminEventsPage() {
     }
 
     const handleAddNew = () => {
-        setCurrentEvent({ name: '', description: '', address: '', date: new Date().toISOString().split('T')[0], imageUrl: '' });
+        setCurrentEvent({ name: '', description: '', address: '', date: new Date().toISOString().split('T')[0], imageId: '' });
         setIsDialogOpen(true);
     }
 
@@ -162,8 +162,8 @@ export default function AdminEventsPage() {
                         <Input id="date" type="date" value={currentEvent?.date || ''} onChange={(e) => setCurrentEvent({...currentEvent, date: e.target.value})} className="col-span-3" />
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="imageUrl" className="text-right">URL de Imagen</Label>
-                        <Input id="imageUrl" value={currentEvent?.imageUrl || ''} onChange={(e) => setCurrentEvent({...currentEvent, imageUrl: e.target.value})} className="col-span-3" />
+                        <Label htmlFor="imageId" className="text-right">ID de Imagen</Label>
+                        <Input id="imageId" value={currentEvent?.imageId || ''} onChange={(e) => setCurrentEvent({...currentEvent, imageId: e.target.value})} className="col-span-3" placeholder="ej: event-tampa-pro" />
                     </div>
                 </div>
                 <DialogFooter>

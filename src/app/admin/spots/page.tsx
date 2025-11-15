@@ -45,7 +45,7 @@ export default function AdminSpotsPage() {
     }, []);
 
     const handleSave = async () => {
-        if (!currentSpot || !currentSpot.name || !currentSpot.address || !currentSpot.imageUrl) {
+        if (!currentSpot || !currentSpot.name || !currentSpot.address || !currentSpot.imageId) {
             alert('Por favor completa todos los campos.');
             return;
         }
@@ -72,7 +72,7 @@ export default function AdminSpotsPage() {
     }
 
     const handleAddNew = () => {
-        setCurrentSpot({ name: '', description: '', address: '', imageUrl: '' });
+        setCurrentSpot({ name: '', description: '', address: '', imageId: '' });
         setIsDialogOpen(true);
     }
 
@@ -156,8 +156,8 @@ export default function AdminSpotsPage() {
                         <Input id="address" value={currentSpot?.address || ''} onChange={(e) => setCurrentSpot({...currentSpot, address: e.target.value})} className="col-span-3" />
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="imageUrl" className="text-right">URL de Imagen</Label>
-                        <Input id="imageUrl" value={currentSpot?.imageUrl || ''} onChange={(e) => setCurrentSpot({...currentSpot, imageUrl: e.target.value})} className="col-span-3" />
+                        <Label htmlFor="imageId" className="text-right">ID de Imagen</Label>
+                        <Input id="imageId" value={currentSpot?.imageId || ''} onChange={(e) => setCurrentSpot({...currentSpot, imageId: e.target.value})} className="col-span-3" placeholder="ej: spot-venice-beach" />
                     </div>
                 </div>
                 <DialogFooter>
